@@ -163,6 +163,46 @@
       align-items: center;
     }
 
+    /* Двухуровневая навигация Marketplace */
+    .marketplace-subtabs {
+      display: none;
+      align-items: center;
+      gap: 22px;
+      min-height: 38px;
+      padding: 0 18px;
+      border-bottom: 1px solid #24262a;
+      overflow-x: auto;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .marketplace-subtabs::-webkit-scrollbar { display: none; }
+    .marketplace-subtabs.visible { display: flex; }
+    .marketplace-subtab {
+      position: relative;
+      height: 38px;
+      flex: 0 0 auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #a4a7ae;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .marketplace-subtab:hover,
+    .marketplace-subtab.active { color: #fff; }
+    .marketplace-subtab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: #fff;
+    }
+
     /* === ПАНЕЛЬ ПОДКАТЕГОРИЙ В CUSTOMIZE === */
     .customize-subpanel {
       display: none;
@@ -743,6 +783,8 @@
       </button>
     </div>
 
+    <div class="marketplace-subtabs" id="marketplace-subtabs" aria-label="Marketplace subcategories"></div>
+
     <!-- Блок подкатегорий для Customize -->
     <div class="customize-subpanel" id="customize-subpanel">
       <div class="subcat-cards-row" id="subcat-cards-row"></div>
@@ -1002,6 +1044,7 @@
     let currentMode = 'Marketplace';
     let currentCategory = 'Avatars';
     let currentSubcategory = 'Full Body';
+    let currentMarketplaceSubcategory = '';
     let selectedBodyPartOption = 'Full Body';
     let tempBodyPartOption = 'Full Body';
     let searchQuery = '';
@@ -1015,6 +1058,7 @@
     const moreOptionsBtn = document.getElementById('more-options-btn');
     const filterBtn = document.getElementById('filter-btn');
 
+    const marketplaceSubtabs = document.getElementById('marketplace-subtabs');
     const customizeSubpanel = document.getElementById('customize-subpanel');
     const subcatCardsRow = document.getElementById('subcat-cards-row');
     const subcatDropdownRow = document.getElementById('subcat-dropdown-row');
@@ -1082,6 +1126,58 @@
       bodyPartsBackdrop.classList.remove('open');
       renderCatalog();
     });
+
+    const marketplaceSubcategoryOptions = {
+      Body: ['Heads', 'Faces', 'Torsos', 'Arms', 'Legs', 'Skin'],
+      Clothing: ['Shirts', 'T-Shirts', 'Sweaters', 'Jackets', 'Pants', 'Shorts'],
+      Accessories: ['Head', 'Face', 'Neck', 'Shoulder', 'Front', 'Back', 'Waist']
+    };
+
+    function renderMarketplaceSubtabs() {
+      if (currentMode !== 'Marketplace' || !marketplaceSubcategoryOptions[currentCategory]) {
+        marketplaceSubtabs.classList.remove('visible');
+        marketplaceSubtabs.innerHTML = '';
+        return;
+      }
+      const options = marketplaceSubcategoryOptions[currentCategory];
+      if (!options.includes(currentMarketplaceSubcategory)) currentMarketplaceSubcategory = options[0];
+      marketplaceSubtabs.classList.add('visible');
+      marketplaceSubtabs.innerHTML = options.map(label =>
+        '<button type="button" class="marketplace-subtab ' +
+        (label === currentMarketplaceSubcategory ? 'active' : '') +
+        '" data-market-subcat="' + label + '">' + label + '</button>'
+      ).join('');
+      marketplaceSubtabs.querySelectorAll('.marketplace-subtab').forEach(button => {
+        button.addEventListener('click', () => {
+          currentMarketplaceSubcategory = button.dataset.marketSubcat;
+          renderMarketplaceSubtabs();
+          renderCatalog();
+        });
+      });
+    }
+
+    function itemMatchesMarketplaceSubcategory(item) {
+      const selected = currentMarketplaceSubcategory;
+      if (!selected) return true;
+      if (currentCategory === 'Clothing') {
+        const map = {
+          Shirts: ['Tops'], 'T-Shirts': ['Tops'], Sweaters: ['Outerwear'],
+          Jackets: ['Outerwear'], Pants: ['Bottoms'], Shorts: ['Bottoms']
+        };
+        return (map[selected] || []).includes(item.sub);
+      }
+      if (currentCategory === 'Accessories') {
+        return item.sub === selected;
+      }
+      if (currentCategory === 'Body') {
+        const map = {
+          Heads: ['Head'], Faces: ['Head'], Torsos: ['Build', 'Full Body'],
+          Arms: ['Build', 'Full Body'], Legs: ['Build', 'Full Body'], Skin: ['Skin']
+        };
+        return (map[selected] || []).includes(item.sub);
+      }
+      return true;
+    }
 
     function renderCustomizeSubpanel() {
       if (currentMode !== 'Customize') {
@@ -1193,6 +1289,10 @@
 
       let list = catalogData[currentCategory] || [];
 
+      if (currentMode === 'Marketplace' && marketplaceSubcategoryOptions[currentCategory]) {
+        list = list.filter(itemMatchesMarketplaceSubcategory);
+      }
+
       if (currentMode === 'Customize') {
         if (currentCategory === 'Body') {
           list = list.filter(item => item.owned);
@@ -1204,7 +1304,8 @@
         list = list.filter(item => item.name.toLowerCase().includes(searchQuery.toLowerCase()));
       }
 
-      titleEl.textContent = currentCategory;
+      titleEl.textContent = currentMode === 'Marketplace' && currentMarketplaceSubcategory
+        ? currentMarketplaceSubcategory : currentCategory;
       countEl.textContent = `${list.length} items`;
       grid.innerHTML = list.map(createCardHTML).join('');
 
@@ -1238,6 +1339,8 @@
 
     function setActiveCategoryTab(cat) {
       currentCategory = cat;
+      currentMarketplaceSubcategory = (marketplaceSubcategoryOptions[cat] || [])[0] || '';
+      renderMarketplaceSubtabs();
       document.querySelectorAll('.cat-tab').forEach(t => {
         t.classList.toggle('active', t.getAttribute('data-cat') === cat);
       });
@@ -1247,6 +1350,7 @@
       currentMode = 'Marketplace';
       btnMarket.classList.add('active');
       btnCustom.classList.remove('active');
+      renderMarketplaceSubtabs();
       renderCustomizeSubpanel();
       updateBottomBar();
       renderCatalog();
@@ -1256,6 +1360,7 @@
       currentMode = 'Customize';
       btnCustom.classList.add('active');
       btnMarket.classList.remove('active');
+      marketplaceSubtabs.classList.remove('visible');
       setActiveCategoryTab('Body');
       currentSubcategory = 'Full Body';
       selectedBodyPartOption = 'Full Body';
