@@ -203,6 +203,11 @@
       background: #fff;
     }
 
+    /* Та же навигация второго уровня в Customize */
+    .marketplace-subtabs.customize-tabs .marketplace-subtab.active::after {
+      background: #3366ff;
+    }
+
     /* === ПАНЕЛЬ ПОДКАТЕГОРИЙ В CUSTOMIZE === */
     .customize-subpanel {
       display: none;
@@ -1179,6 +1184,60 @@
       return true;
     }
 
+    const customizeTabOptions = {
+      Avatars: [
+        { label: 'Purchased', value: 'Purchased' },
+        { label: 'Creations', value: 'Creations' }
+      ],
+      Backgrounds: [
+        { label: 'All Scenes', value: 'All Scenes' }
+      ],
+      Clothing: [
+        { label: 'Shirts', value: 'Tops' },
+        { label: 'T-Shirts', value: 'Tops' },
+        { label: 'Sweaters', value: 'Outerwear' },
+        { label: 'Jackets', value: 'Outerwear' },
+        { label: 'Pants', value: 'Bottoms' },
+        { label: 'Shorts', value: 'Bottoms' }
+      ],
+      Accessories: [
+        { label: 'Head', value: 'Head' },
+        { label: 'Face', value: 'Face' },
+        { label: 'Back', value: 'Back' }
+      ],
+      Animations: [
+        { label: 'Idle', value: 'Idle' },
+        { label: 'Walk', value: 'Walk' }
+      ]
+    };
+
+    function renderCustomizeTabs() {
+      const options = customizeTabOptions[currentCategory];
+      if (currentMode !== 'Customize' || currentCategory === 'Body' || !options) {
+        marketplaceSubtabs.classList.remove('visible', 'customize-tabs');
+        if (currentMode === 'Customize') marketplaceSubtabs.innerHTML = '';
+        return;
+      }
+
+      if (!options.some(option => option.value === currentSubcategory)) {
+        currentSubcategory = options[0].value;
+      }
+      marketplaceSubtabs.classList.add('visible', 'customize-tabs');
+      marketplaceSubtabs.innerHTML = options.map(option =>
+        '<button type="button" class="marketplace-subtab ' +
+        (option.value === currentSubcategory ? 'active' : '') +
+        '" data-customize-subcat="' + option.value + '">' + option.label + '</button>'
+      ).join('');
+      marketplaceSubtabs.querySelectorAll('.marketplace-subtab').forEach(button => {
+        button.addEventListener('click', () => {
+          currentSubcategory = button.dataset.customizeSubcat;
+          selectedBodyPartOption = currentSubcategory;
+          renderCustomizeTabs();
+          renderCatalog();
+        });
+      });
+    }
+
     function renderCustomizeSubpanel() {
       if (currentMode !== 'Customize') {
         customizeSubpanel.classList.remove('visible');
@@ -1187,9 +1246,17 @@
         return;
       }
 
-      customizeSubpanel.classList.add('visible');
       filterBtn.style.visibility = 'hidden';
       sectionHeader.style.display = 'none';
+
+      if (currentCategory !== 'Body') {
+        customizeSubpanel.classList.remove('visible');
+        renderCustomizeTabs();
+        return;
+      }
+      marketplaceSubtabs.classList.remove('customize-tabs');
+      customizeSubpanel.classList.add('visible');
+      marketplaceSubtabs.classList.remove('visible');
 
       const config = customizeSubcategories[currentCategory];
       if (!config) return;
@@ -1341,6 +1408,7 @@
       currentCategory = cat;
       currentMarketplaceSubcategory = (marketplaceSubcategoryOptions[cat] || [])[0] || '';
       renderMarketplaceSubtabs();
+      renderCustomizeTabs();
       document.querySelectorAll('.cat-tab').forEach(t => {
         t.classList.toggle('active', t.getAttribute('data-cat') === cat);
       });
@@ -1363,6 +1431,7 @@
       marketplaceSubtabs.classList.remove('visible');
       setActiveCategoryTab('Body');
       currentSubcategory = 'Full Body';
+      marketplaceSubtabs.classList.remove('visible', 'customize-tabs');
       selectedBodyPartOption = 'Full Body';
       renderCustomizeSubpanel();
       updateBottomBar();
@@ -1372,6 +1441,7 @@
     document.querySelectorAll('.cat-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         setActiveCategoryTab(tab.getAttribute('data-cat'));
+        renderCustomizeTabs();
         renderCustomizeSubpanel();
         renderCatalog();
       });
