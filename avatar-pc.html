@@ -1185,31 +1185,25 @@
     }
 
     const customizeTabOptions = {
-      Avatars: [
-        { label: 'Purchased', value: 'Purchased' },
-        { label: 'Creations', value: 'Creations' }
-      ],
-      Backgrounds: [
-        { label: 'All Scenes', value: 'All Scenes' }
-      ],
-      Clothing: [
-        { label: 'Shirts', value: 'Tops' },
-        { label: 'T-Shirts', value: 'Tops' },
-        { label: 'Sweaters', value: 'Outerwear' },
-        { label: 'Jackets', value: 'Outerwear' },
-        { label: 'Pants', value: 'Bottoms' },
-        { label: 'Shorts', value: 'Bottoms' }
-      ],
-      Accessories: [
-        { label: 'Head', value: 'Head' },
-        { label: 'Face', value: 'Face' },
-        { label: 'Back', value: 'Back' }
-      ],
-      Animations: [
-        { label: 'Idle', value: 'Idle' },
-        { label: 'Walk', value: 'Walk' }
-      ]
+      Avatars: ['Purchased', 'Creations'],
+      Backgrounds: ['All Scenes'],
+      Clothing: ['Shirts', 'T-Shirts', 'Sweaters', 'Jackets', 'Pants', 'Shorts'],
+      Accessories: ['Head', 'Face', 'Back'],
+      Animations: ['Idle', 'Walk']
     };
+
+    function customizeItemMatchesSubcategory(item) {
+      const selected = currentSubcategory;
+      if (currentCategory === 'Clothing') {
+        const map = {
+          Shirts: ['Tops'], 'T-Shirts': ['Tops'],
+          Sweaters: ['Outerwear'], Jackets: ['Outerwear'],
+          Pants: ['Bottoms'], Shorts: ['Bottoms']
+        };
+        return (map[selected] || []).includes(item.sub);
+      }
+      return item.sub === selected;
+    }
 
     function renderCustomizeTabs() {
       if (currentMode !== 'Customize') return;
@@ -1220,19 +1214,18 @@
         return;
       }
 
-      if (!options.some(option => option.value === currentSubcategory)) {
-        currentSubcategory = options[0].value;
+      if (!options.includes(currentSubcategory)) {
+        currentSubcategory = options[0];
       }
       marketplaceSubtabs.classList.add('visible', 'customize-tabs');
-      marketplaceSubtabs.innerHTML = options.map(option =>
+      marketplaceSubtabs.innerHTML = options.map(label =>
         '<button type="button" class="marketplace-subtab ' +
-        (option.value === currentSubcategory ? 'active' : '') +
-        '" data-customize-subcat="' + option.value + '">' + option.label + '</button>'
+        (label === currentSubcategory ? 'active' : '') +
+        '" data-customize-subcat="' + label + '">' + label + '</button>'
       ).join('');
       marketplaceSubtabs.querySelectorAll('.marketplace-subtab').forEach(button => {
         button.addEventListener('click', () => {
           currentSubcategory = button.dataset.customizeSubcat;
-          selectedBodyPartOption = currentSubcategory;
           renderCustomizeTabs();
           renderCatalog();
         });
@@ -1365,7 +1358,7 @@
         if (currentCategory === 'Body') {
           list = list.filter(item => item.owned);
         } else {
-          list = list.filter(item => item.owned && item.sub === currentSubcategory);
+          list = list.filter(item => item.owned && customizeItemMatchesSubcategory(item));
         }
       }
       if (searchQuery) {
@@ -1373,7 +1366,9 @@
       }
 
       titleEl.textContent = currentMode === 'Marketplace' && currentMarketplaceSubcategory
-        ? currentMarketplaceSubcategory : currentCategory;
+        ? currentMarketplaceSubcategory
+        : currentMode === 'Customize' && currentCategory !== 'Body' && customizeTabOptions[currentCategory]
+          ? currentSubcategory : currentCategory;
       countEl.textContent = `${list.length} items`;
       grid.innerHTML = list.map(createCardHTML).join('');
 
