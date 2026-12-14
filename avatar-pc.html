@@ -1212,10 +1212,11 @@
     };
 
     function renderCustomizeTabs() {
+      if (currentMode !== 'Customize') return;
       const options = customizeTabOptions[currentCategory];
-      if (currentMode !== 'Customize' || currentCategory === 'Body' || !options) {
+      if (currentCategory === 'Body' || !options) {
         marketplaceSubtabs.classList.remove('visible', 'customize-tabs');
-        if (currentMode === 'Customize') marketplaceSubtabs.innerHTML = '';
+        marketplaceSubtabs.innerHTML = '';
         return;
       }
 
@@ -1407,8 +1408,8 @@
     function setActiveCategoryTab(cat) {
       currentCategory = cat;
       currentMarketplaceSubcategory = (marketplaceSubcategoryOptions[cat] || [])[0] || '';
-      renderMarketplaceSubtabs();
-      renderCustomizeTabs();
+      if (currentMode === 'Marketplace') renderMarketplaceSubtabs();
+      else renderCustomizeTabs();
       document.querySelectorAll('.cat-tab').forEach(t => {
         t.classList.toggle('active', t.getAttribute('data-cat') === cat);
       });
