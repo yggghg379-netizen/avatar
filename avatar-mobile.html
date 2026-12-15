@@ -896,7 +896,7 @@
         { id: 'an10', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Idle' }
       ]
     }
-    function returnFromAvatar(){if(window.parent!==window){window.parent.postMessage({type:"pinkori-avatar-close"},"https://pinkori.vercel.app");}else{window.location.href="https://pinkori.vercel.app/#home";}}
+    function returnFromAvatar(){if(window.parent!==window){window.parent.postMessage({type:"pinkori-avatar-close"},"*");}else{window.location.href="https://pinkori.vercel.app/#home";}}
     let currentMode='Marketplace', currentCategory='Avatars', selectedCardIndex=null;
     let currentSubcategory='Purchased', currentMarketplaceSubcategory='', searchQuery='', selectedBodyPartOption='Full Body';
     const equippedSet=new Set(['av1','bg1','bd1','bd6','bd8','bd9','bd10','cl1','ac1','an1']);
