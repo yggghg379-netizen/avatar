@@ -821,14 +821,26 @@
 
 <script id="pinkori-avatar-gesture-lock">
 (() => {
-  const sheet=document.getElementById('bottomSheet'), scene=document.querySelector('.viewport-area');
-  let sx=0,sy=0;
-  const start=e=>{if(!e.touches.length)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;};
-  const end=e=>{if(!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
-    if(dx<0 && (e.target.closest('#bottomSheet')||sy>window.innerHeight*.55))sheet.classList.add('menu-hidden');
-    else if(dx>0 && (sx<32||sheet.classList.contains('menu-hidden')))sheet.classList.remove('menu-hidden');
+  const sheet=document.getElementById('bottomSheet');
+  let sx=0,sy=0,startInScene=false;
+  const start=e=>{
+    if(!e.touches.length)return;
+    const t=e.touches[0];
+    sx=t.clientX;sy=t.clientY;
+    startInScene=!!(e.target.closest&&e.target.closest('.viewport-area'));
   };
-  document.addEventListener('touchstart',start,{passive:true});document.addEventListener('touchend',end,{passive:true});
+  const end=e=>{
+    if(!startInScene||!e.changedTouches.length)return;
+    const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    startInScene=false;
+    // Only a clear horizontal swipe that starts on the 3D scene may toggle the sheet.
+    if(Math.abs(dx)<85||Math.abs(dx)<Math.abs(dy)*1.6)return;
+    if(dx<0)sheet.classList.add('menu-hidden');
+    else sheet.classList.remove('menu-hidden');
+  };
+  document.addEventListener('touchstart',start,{passive:true});
+  document.addEventListener('touchend',end,{passive:true});
+  document.addEventListener('touchcancel',()=>{startInScene=false;},{passive:true});
 })();
 </script>
 </body>
