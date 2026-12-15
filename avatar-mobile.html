@@ -416,6 +416,30 @@
       animation: shimmer 1.5s infinite linear;
       pointer-events: none;
     }
+    .thumb-spinner {
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid rgba(255,255,255,.14);
+      border-top-color: rgba(255,255,255,.65);
+      border-radius: 50%;
+      animation: spin .9s linear infinite;
+      z-index: 1;
+    }
+    .item-price {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #d1d4dc;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 1px;
+    }
+    .robux-mini {
+      width: 12px;
+      height: 12px;
+      fill: #d1d4dc;
+      flex-shrink: 0;
+    }
     @keyframes shimmer {
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
@@ -754,7 +778,8 @@
       if(searchQuery)arr=arr.filter(x=>(x.name+' '+x.creator+' '+x.id).toLowerCase().includes(searchQuery));return arr;}
     function renderSubtabs(){const bar=document.getElementById('subTabsBar');let opts=[];if(currentMode==='Customize'){opts=({Avatars:['Purchased','Creations'],Backgrounds:['All Scenes'],Body:['Full Body','Hair','Head','Build','Skin'],Clothing:['Tops','Bottoms','Outerwear'],Accessories:['Head','Face','Back'],Animations:['Idle','Walk']})[currentCategory]||[];}else{opts=({Body:['Heads','Faces','Torsos','Arms','Legs','Skin'],Clothing:['Shirts','T-Shirts','Sweaters','Jackets','Pants','Shorts'],Accessories:['Head','Face','Neck','Shoulder','Front','Back','Waist']})[currentCategory]||[];}
       bar.innerHTML='';if(!opts.length){bar.style.display='none';return;}bar.style.display='flex';if(!opts.includes(currentSubcategory))currentSubcategory=opts[0];if(currentMode==='Marketplace'&&!opts.includes(currentMarketplaceSubcategory))currentMarketplaceSubcategory=opts[0];opts.forEach(label=>{const b=document.createElement('button');b.className='sub-tab'+((currentMode==='Customize'?currentSubcategory:currentMarketplaceSubcategory)===label?' active':'');b.textContent=label;b.onclick=()=>{if(currentMode==='Customize')currentSubcategory=label;else currentMarketplaceSubcategory=label;renderSubtabs();renderItems();};bar.appendChild(b);});}
-    function renderItems(){const grid=document.getElementById('itemsGrid');const items=filteredItems();grid.innerHTML='';items.forEach((item,index)=>{const card=document.createElement('div');card.className='item-card'+(selectedCardIndex===item.id?' selected':'');card.innerHTML='<div class="item-thumb"><span style="font-size:22px;color:#8d929d">◇</span></div><div class="item-title"></div><div class="item-creator"></div><div class="item-price"><span>⬡</span><span></span></div>';card.querySelector('.item-title').textContent=item.name;card.querySelector('.item-creator').textContent=item.creator;card.querySelector('.item-price span:last-child').textContent=String(item.price);card.onclick=()=>{selectedCardIndex=selectedCardIndex===item.id?null:item.id;renderItems();updateActions();};grid.appendChild(card);});document.getElementById('mobileItemsCount').textContent=items.length+' items';document.getElementById('sectionTitle').textContent=currentCategory;updateActions();}
+    const robuxSvg = '<svg class="robux-mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/></svg>';
+    function renderItems(){const grid=document.getElementById('itemsGrid');const items=filteredItems();grid.innerHTML='';items.forEach((item,index)=>{const card=document.createElement('div');card.className='item-card'+(selectedCardIndex===item.id?' selected':'');card.innerHTML='<div class="item-thumb"><div class="thumb-spinner"></div></div><div class="item-title"></div><div class="item-creator"></div>'+(currentMode==='Marketplace'?'<div class="item-price">'+robuxSvg+'<span>0</span></div>':'');card.querySelector('.item-title').textContent=item.name;card.querySelector('.item-creator').textContent=item.creator;card.onclick=()=>{selectedCardIndex=selectedCardIndex===item.id?null:item.id;renderItems();updateActions();};grid.appendChild(card);});document.getElementById('mobileItemsCount').textContent=items.length+' items';document.getElementById('sectionTitle').textContent=currentCategory;updateActions();}
     function updateActions(){document.getElementById('leftActionBtn').textContent='Show Body Parts';const item=(catalogData[currentCategory]||[]).find(x=>x.id===selectedCardIndex);document.getElementById('rightActionBtn').textContent=currentMode==='Marketplace'&&item&&!item.owned?'Get ('+item.price+')':(item?'Apply':'Apply');}
     function switchTopTab(el){document.querySelectorAll('.seg-tab').forEach(x=>{x.classList.toggle('active',x===el);x.setAttribute('aria-selected',x===el?'true':'false');});currentMode=el.dataset.mode;selectedCardIndex=null;currentSubcategory=currentCategory==='Avatars'?'Purchased':'Full Body';updateSegIndicator(el);renderSubtabs();renderItems();}
     function switchCatTab(el,title){document.querySelectorAll('.cat-tab').forEach(x=>x.classList.toggle('active',x===el));currentCategory=title;selectedCardIndex=null;currentSubcategory=({Avatars:'Purchased',Backgrounds:'All Scenes',Body:'Full Body',Clothing:'Tops',Accessories:'Head',Animations:'Idle'})[title];currentMarketplaceSubcategory='';renderSubtabs();renderItems();}
