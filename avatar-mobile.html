@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PINKORI Avatar Mobile</title>
   <style>
+    /* Hide host-app Home / Charts navigation around the standalone Avatar editor */
+    body > header, body > footer,
+    body > [class*="bottom-nav"], body > [class*="bottom-navigation"],
+    body > [id*="bottomNav"], body > [id*="bottom-navigation"],
+    body > [class*="side-nav"], body > [class*="sidebar"],
+    .bottom-nav, .bottom-navigation, .bottom-navbar, .main-bottom-nav,
+    #bottomNav, #bottomNavigation, #bottom-navigation, #mainBottomNav,
+    .side-nav, .side-navigation, #sideNav, #sideNavigation {
+      display:none !important;
+      visibility:hidden !important;
+      pointer-events:none !important;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -693,7 +706,7 @@
 
       <!-- Верхняя панель -->
       <div class="top-bar">
-        <button class="icon-btn" aria-label="Back">
+        <button class="icon-btn" id="mobileAvatarBack" aria-label="Back" onclick="returnFromAvatar()">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="19" y1="12" x2="5" y2="12"/>
             <polyline points="12 19 5 12 12 5"/>
@@ -883,6 +896,7 @@
         { id: 'an10', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Idle' }
       ]
     }
+    function returnFromAvatar(){if(window.history.length>1){window.history.back();}else{window.location.href='https://pinkori.vercel.app/';}}
     let currentMode='Marketplace', currentCategory='Avatars', selectedCardIndex=null;
     let currentSubcategory='Purchased', currentMarketplaceSubcategory='', searchQuery='', selectedBodyPartOption='Full Body';
     const equippedSet=new Set(['av1','bg1','bd1','bd6','bd8','bd9','bd10','cl1','ac1','an1']);
