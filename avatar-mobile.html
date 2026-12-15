@@ -1,1121 +1,649 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PINKORI Avatar Mobile</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avatar Editor — Marketplace & Customize</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: #111214;
+      background-color: #121215;
       color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
       display: flex;
+      justify-content: center;
+      min-height: 100vh;
     }
 
-    /* === ЛЕВАЯ ПАНЕЛЬ (КАТАЛОГ / КАСТОМИЗАЦИЯ) === */
-    .left-panel {
-      width: 60.5%;
-      height: 100%;
-      background-color: #121214;
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      height: 100vh;
+      background-color: #191a1f;
       display: flex;
       flex-direction: column;
-      border-right: 1px solid #232529;
+      overflow: hidden;
       position: relative;
-      z-index: 2;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
     }
 
-    .top-header {
-      height: 52px;
+    /* Верхняя сцена (бесконечная загрузка avatar.fbx) */
+    .viewport-area {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 180px;
+      background-color: #23252c;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      padding: 0 20px;
-      flex-shrink: 0;
+      overflow: hidden;
     }
 
-    .mode-switch {
-      display: flex;
-      background-color: #26282c;
-      border-radius: 8px;
-      padding: 2px;
-    }
-
-    .mode-btn {
-      background: transparent;
-      border: none;
-      color: #b5b8bf;
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 6px 16px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .mode-btn.active {
-      background-color: #464950;
-      color: #ffffff;
-    }
-
-    .search-btn {
-      position: absolute;
-      right: 22px;
-      background: transparent;
-      border: none;
-      color: #e1e3e8;
-      cursor: pointer;
+    .fbx-loader-box {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px;
-      border-radius: 50%;
-    }
-    .search-btn:hover {
-      background-color: rgba(255, 255, 255, 0.08);
+      z-index: 5;
     }
 
-    .search-input-wrap {
+    .spinner-svg {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Верхняя панель навигации */
+    .top-bar {
       position: absolute;
-      right: 54px;
-      display: none;
-    }
-    .search-input-wrap.open {
-      display: block;
-    }
-    .search-input {
-      background: #26282c;
-      border: 1px solid #3c3f46;
-      color: #fff;
-      padding: 5px 12px;
-      border-radius: 16px;
-      font-size: 13px;
-      outline: none;
-      width: 200px;
-    }
-
-    /* Вкладки категорий */
-    .category-bar {
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 18px;
-      border-bottom: 1px solid #24262a;
-      height: 40px;
+      padding: 12px 16px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      background-color: rgba(255, 255, 255, 0.12);
+      transform: scale(0.94);
+    }
+
+    /* Детализированный переключатель Marketplace / Customize как на скриншоте */
+    .segmented-control {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background-color: rgba(24, 25, 30, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 999px;
+      padding: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .seg-indicator {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .seg-tab {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: #b7bac4;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .seg-tab:hover {
+      color: #e2e4ea;
+    }
+
+    .seg-tab.active {
+      color: #ffffff;
+    }
+
+    /* Боковая плавающая панель слева */
+    .left-floating-pill {
+      position: absolute;
+      top: 64px;
+      left: 16px;
+      z-index: 10;
+      background-color: rgba(24, 25, 30, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .mini-avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: #2f323b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pill-tool-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Баланс справа */
+    .balance-pill {
+      position: absolute;
+      top: 64px;
+      right: 16px;
+      z-index: 10;
+      background-color: rgba(24, 25, 30, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Undo / Redo внизу слева сцены */
+    .history-pill {
+      position: absolute;
+      bottom: 22px;
+      left: 16px;
+      z-index: 10;
+      background-color: rgba(24, 25, 30, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .history-btn {
+      background: none;
+      border: none;
+      color: #b5b8c0;
+      padding: 6px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .history-btn:active {
+      color: #ffffff;
+    }
+
+    /* Управляемое нижнее меню (шторка) */
+    .bottom-sheet {
+      position: relative;
+      z-index: 20;
+      margin-top: -12px;
+      background-color: #191a1f;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      height: 55%;
+      min-height: 115px;
+      max-height: 82%;
+      transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .bottom-sheet.dragging {
+      transition: none;
+    }
+
+    .sheet-drag-zone {
+      padding: 10px 0 8px;
+      cursor: grab;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+
+    .sheet-drag-zone:active {
+      cursor: grabbing;
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      background-color: #555966;
+      border-radius: 2px;
+    }
+
+    /* Категории */
+    .category-bar {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #2b2d35;
+      padding: 0 14px;
+      gap: 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
       flex-shrink: 0;
     }
 
-    .category-tabs {
-      display: flex;
-      gap: 20px;
-      height: 100%;
-      overflow-x: auto;
+    .category-bar::-webkit-scrollbar {
+      display: none;
     }
-    .category-tabs::-webkit-scrollbar { display: none; }
 
     .cat-tab {
-      background: transparent;
+      background: none;
       border: none;
-      color: #a4a7ae;
+      color: #a0a4b0;
       font-size: 14px;
       font-weight: 600;
+      padding: 10px 2px;
       cursor: pointer;
-      height: 100%;
-      display: flex;
-      align-items: center;
       position: relative;
       white-space: nowrap;
     }
-    .cat-tab:hover {
-      color: #ffffff;
-    }
+
     .cat-tab.active {
       color: #ffffff;
     }
+
     .cat-tab.active::after {
       content: "";
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 2.5px;
+      height: 3px;
       background-color: #ffffff;
-      border-radius: 2px;
+      border-radius: 2px 2px 0 0;
     }
 
-    .filter-btn {
-      background: transparent;
-      border: none;
-      color: #d4d7dd;
-      cursor: pointer;
-      padding: 6px;
+    /* Подвкладки Body Parts / Full Body */
+    .sub-tabs {
       display: flex;
-      align-items: center;
+      gap: 8px;
+      padding: 12px 14px 4px;
+      flex-shrink: 0;
     }
 
-    /* Двухуровневая навигация Marketplace */
-    .marketplace-subtabs {
-      display: none;
-      align-items: center;
-      gap: 22px;
-      min-height: 38px;
-      padding: 0 18px;
-      border-bottom: 1px solid #24262a;
-      overflow-x: auto;
-      flex-shrink: 0;
-      scrollbar-width: none;
-    }
-    .marketplace-subtabs::-webkit-scrollbar { display: none; }
-    .marketplace-subtabs.visible { display: flex; }
-    .marketplace-subtab {
-      position: relative;
-      height: 38px;
-      flex: 0 0 auto;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: #a4a7ae;
+    .sub-tab {
+      background-color: #262830;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #c8cbd2;
       font-size: 13px;
       font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .marketplace-subtab:hover,
-    .marketplace-subtab.active { color: #fff; }
-    .marketplace-subtab.active::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 2px;
-      border-radius: 2px;
-      background: #fff;
-    }
-
-    /* Customize использует тот же белый индикатор активной вкладки, что и Marketplace */
-
-    /* === ПАНЕЛЬ ПОДКАТЕГОРИЙ В CUSTOMIZE === */
-    .customize-subpanel {
-      display: none;
-      flex-direction: column;
-      padding: 14px 18px 10px 18px;
-      border-bottom: 1px solid #24262a;
-      flex-shrink: 0;
-    }
-    .customize-subpanel.visible {
-      display: flex;
-    }
-
-    .subcat-cards-row {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    .subcat-cards-row::-webkit-scrollbar { display: none; }
-
-    .subcat-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      width: 78px;
-      flex-shrink: 0;
-    }
-
-    .subcat-box {
-      width: 78px;
-      height: 78px;
-      background-color: #1c1d20;
-      border: 1.5px solid #2a2c32;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-    }
-    .subcat-card:hover .subcat-box {
-      background-color: #24262b;
-    }
-    .subcat-card.active .subcat-box {
-      background-color: #2a2c32;
-      border: 2px solid #d4d7dd;
-    }
-
-    .subcat-label {
-      font-size: 12px;
-      font-weight: 500;
-      color: #9ca0a8;
-      text-align: center;
-      white-space: nowrap;
-    }
-    .subcat-card.active .subcat-label {
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .subcat-dropdown-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .subcat-dropdown-row.hidden {
-      display: none;
-    }
-
-    .subcat-prefix-text {
-      font-size: 13px;
-      font-weight: 600;
-      color: #e4e6eb;
-    }
-
-    .subcat-pill-select {
-      background-color: #26282e;
-      border: none;
-      border-radius: 16px;
       padding: 6px 12px;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-    .subcat-pill-select:hover {
-      background-color: #32353d;
-    }
-
-    /* === МОДАЛЬНОЕ ОКНО SHOW BODY PARTS === */
-    .body-parts-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.58);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-    }
-    .body-parts-backdrop.open {
-      display: flex;
-    }
-
-    .body-parts-modal {
-      width: 310px;
-      background-color: #1c1e22;
-      border: 1px solid #2b2e35;
       border-radius: 14px;
-      padding: 18px 20px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .modal-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: #f3f4f6;
-    }
-
-    .modal-close-btn {
-      background: transparent;
-      border: none;
-      color: #b5b8bf;
       cursor: pointer;
-      width: 26px;
-      height: 26px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-    }
-    .modal-close-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
     }
 
-    .radio-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .radio-option {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      font-size: 14.5px;
-      font-weight: 500;
-      color: #e5e7eb;
-    }
-
-    .radio-circle {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 1.5px solid #8a8f99;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: all 0.12s ease;
-    }
-
-    .radio-option.selected .radio-circle {
+    .sub-tab.active {
       background-color: #ffffff;
-      border-color: #ffffff;
+      color: #191a1f;
     }
 
-    .radio-option.selected .radio-circle::after {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background-color: #1c1e22;
-    }
-
-    .modal-apply-btn {
-      width: 100%;
-      height: 38px;
-      background-color: #3652b8;
-      border: none;
-      border-radius: 8px;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-    .modal-apply-btn:hover {
-      background-color: #4162d4;
-    }
-
-    /* Прокручиваемая область с товарами */
+    /* Прокручиваемый контент каталога */
     .catalog-scroll {
-      flex: 1;
       overflow-y: auto;
-      padding: 16px 18px 30px 18px;
-    }
-    .catalog-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .catalog-scroll::-webkit-scrollbar-thumb {
-      background: #2f3238;
-      border-radius: 3px;
+      flex: 1;
+      padding: 12px 14px 20px;
     }
 
     .section-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .section-title {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 700;
-      color: #ffffff;
-      letter-spacing: -0.2px;
     }
 
     .items-count {
-      font-size: 12px;
-      color: #8f939c;
+      font-size: 13px;
+      color: #9ba0ab;
     }
 
-    /* Сетка карточек */
     .items-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 14px 12px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
 
-    /* Карточка товара */
     .item-card {
       display: flex;
       flex-direction: column;
       cursor: pointer;
-      min-width: 0;
+      border-radius: 12px;
+      padding: 4px;
+      border: 1.5px solid transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .item-card.selected {
+      border-color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.06);
     }
 
     .item-thumb {
-      width: 100%;
       aspect-ratio: 1 / 1;
-      background-color: #242629;
+      background-color: #2b2d35;
       border-radius: 10px;
-      position: relative;
-      overflow: hidden;
+      margin-bottom: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 6px;
-      border: 2px solid transparent;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-    .item-card:hover .item-thumb {
-      background-color: #2c2f34;
-    }
-    .item-card.equipped .item-thumb {
-      border-color: #ffffff;
     }
 
-    /* Анимация загрузки внутри иконки карточки */
-    .item-thumb::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        110deg,
-        transparent 25%,
-        rgba(255, 255, 255, 0.06) 50%,
-        transparent 75%
-      );
-      background-size: 200% 100%;
-      animation: shimmer 1.5s infinite linear;
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    .thumb-spinner {
-      width: 24px;
-      height: 24px;
-      border: 2.5px solid rgba(255, 255, 255, 0.14);
-      border-top-color: rgba(255, 255, 255, 0.65);
-      border-radius: 50%;
-      animation: spin 0.9s linear infinite;
-      z-index: 1;
-    }
-
-    .item-name {
-      font-size: 12.5px;
+    .item-title {
+      font-size: 13px;
       font-weight: 600;
-      color: #f2f3f5;
+      color: #f1f2f5;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      line-height: 1.3;
+      margin-bottom: 2px;
     }
 
     .item-creator {
-      font-size: 11px;
-      color: #8f939c;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.35;
+      font-size: 12px;
+      color: #9ba0ab;
+      margin-bottom: 3px;
     }
 
     .item-price {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #d1d4dc;
       display: flex;
       align-items: center;
-      gap: 3px;
-      margin-top: 1px;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #d1d4dc;
     }
 
-    .robux-mini {
-      width: 12px;
-      height: 12px;
-      fill: #d1d4dc;
+    /* Нижняя панель кнопок */
+    .bottom-actions {
+      display: flex;
+      gap: 10px;
+      padding: 10px 14px 16px;
+      border-top: 1px solid #2b2d35;
+      background-color: #191a1f;
       flex-shrink: 0;
     }
 
-    /* === ПРАВАЯ ПАНЕЛЬ (3D ПРЕВЬЮ АВАТАРА) === */
-    .right-panel {
-      width: 39.5%;
-      height: 100%;
-      position: relative;
-      background: #3d3e42;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .viewport-wrap {
+    .action-btn {
       flex: 1;
-      position: relative;
-      width: 100%;
-      min-height: 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background-color: #262830;
+      color: #ffffff;
     }
 
-    #avatar-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
+    .action-btn.primary {
+      background-color: #ffffff;
+      color: #191a1f;
+      border-color: #ffffff;
     }
 
-    .loading-overlay {
+    /* Модальное окно Show Body Parts */
+    .modal-backdrop {
       position: absolute;
       inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(34, 35, 39, 0.45);
-      z-index: 4;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-    .loading-overlay.hidden {
-      opacity: 0;
-      visibility: hidden;
-    }
-
-    .spinner {
-      width: 42px;
-      height: 42px;
-      border: 3.5px solid rgba(255, 255, 255, 0.16);
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      animation: spin 0.85s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Левый плавающий блок кнопок внутри 3D окна */
-    .floating-tools {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 5;
-    }
-
-    .tool-pill {
-      background: rgba(24, 25, 28, 0.78);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      padding: 5px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 38px;
-    }
-
-    .tool-icon-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: none;
-      background: transparent;
-      color: #e4e6eb;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      position: relative;
-      transition: background 0.15s;
-    }
-    .tool-icon-btn:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-    .tool-icon-btn.active {
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-    }
-
-    /* === НИЖНЯЯ ПАНЕЛЬ ПОКУПКИ / MANAGE IN CUSTOMIZE === */
-    .marketplace-bottom-bar {
-      background-color: #16171a;
-      border-top: 1px solid #26282e;
-      padding: 10px 14px;
+      background-color: rgba(0, 0, 0, 0.65);
+      z-index: 40;
       display: none;
-      align-items: center;
-      gap: 8px;
-      z-index: 6;
-      flex-shrink: 0;
+      align-items: flex-end;
     }
-    .marketplace-bottom-bar.visible {
+
+    .modal-backdrop.open {
       display: flex;
     }
 
-    .buy-primary-btn {
-      flex: 1;
-      height: 40px;
-      background-color: #335fff;
-      border: none;
-      border-radius: 8px;
-      color: #ffffff;
-      font-size: 13.5px;
+    .modal-card {
+      width: 100%;
+      background-color: #1f2128;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      padding: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-title {
+      font-size: 16px;
       font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.1s ease;
-    }
-    .buy-primary-btn:hover {
-      background-color: #2952e3;
-    }
-    .buy-primary-btn:active {
-      transform: scale(0.99);
+      margin-bottom: 12px;
     }
 
-    .buy-primary-btn.manage-state {
-      background-color: #26282e;
-      border: 1px solid #353841;
-      color: #e4e6eb;
+    .parts-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .part-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background-color: #282a33;
+      color: #ffffff;
+      font-size: 13px;
       font-weight: 600;
-      cursor: default;
-      pointer-events: none;
-    }
-
-    .buy-robux-icon {
-      width: 15px;
-      height: 15px;
-      fill: currentColor;
-    }
-
-    .more-options-btn {
-      width: 40px;
-      height: 40px;
-      background-color: #23252a;
-      border: 1px solid #353841;
-      border-radius: 8px;
-      color: #e4e6eb;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       cursor: pointer;
-      flex-shrink: 0;
-      transition: background-color 0.15s ease;
-    }
-    .more-options-btn:hover {
-      background-color: #2d3037;
-    }
-    .more-options-btn.hidden {
-      display: none;
+      text-align: left;
     }
 
-    @media (max-width: 1150px) {
-      .items-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    @media (max-width: 820px) {
-      body { flex-direction: column-reverse; }
-      .left-panel { width: 100%; height: 55%; }
-      .right-panel { width: 100%; height: 45%; }
-      .items-grid { grid-template-columns: repeat(3, 1fr); }
+    .part-btn.active {
+      background-color: #ffffff;
+      color: #191a1f;
     }
   
-/* PINKORI shared Device Preferences theme */
-:root{--pinkori-bg:#111214;--pinkori-surface:#18191c;--pinkori-card:#1c1e22;--pinkori-border:#282a2f;--pinkori-text:#fff;--pinkori-muted:#9aa0a6;--pinkori-accent:#3366ff;}
-body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;}
-.left-panel,.top-header,.category-bar,.marketplace-subtabs,.customize-subpanel,.catalog-scroll,.section-header{background-color:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
-.mode-switch,.search-input,.subcat-box,.subcat-pill-select,.body-parts-modal,.item-card,.item-thumb,.bottom-bar{background-color:var(--pinkori-card)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
-.mode-btn,.cat-tab,.marketplace-subtab,.filter-btn,.subcat-label,.subcat-prefix-text,.item-name,.item-creator,.modal-title,.radio-option{color:var(--pinkori-muted)!important;}
-.mode-btn.active,.cat-tab.active,.marketplace-subtab.active,.cat-tab:hover,.marketplace-subtab:hover{color:var(--pinkori-text)!important;}
-.cat-tab.active::after,.marketplace-subtab.active::after{background:var(--pinkori-accent)!important;}
-.search-input{background:var(--pinkori-surface)!important;color:var(--pinkori-text)!important;}
-
-/* PINKORI Avatar Mobile: fixed app viewport with independently scrollable catalog */
-@media (max-width: 820px) {
-  html, body {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    overflow: hidden !important;
-    overscroll-behavior: none;
-  }
-  body {
-    display: flex;
-    flex-direction: column;
-    position: fixed;
-    inset: 0;
-    height: 100dvh;
-    width: 100vw;
-  }
-  .left-panel {
-    order: 2;
-    width: 100%;
-    height: 58dvh;
-    min-height: 0;
-    flex: 0 0 58dvh;
-    overflow: hidden;
-    border-right: 0;
-    border-top: 1px solid var(--pinkori-border);
-  }
-  .right-panel {
-    order: 1;
-    width: 100%;
-    height: 42dvh;
-    min-height: 0;
-    flex: 0 0 42dvh;
-    overflow: hidden;
-  }
-  .top-header {
-    height: 48px;
-    min-height: 48px;
-    padding: 0 12px;
-  }
-  .mode-btn {
-    font-size: 13px;
-    padding: 7px 14px;
-  }
-  .search-btn { right: 12px; }
-  .search-input-wrap { right: 44px; }
-  .search-input { width: min(48vw, 190px); }
-  .category-bar {
-    height: 42px;
-    min-height: 42px;
-    padding: 0 12px;
-    gap: 10px;
-  }
-  .category-tabs {
-    min-width: 0;
-    flex: 1;
-    gap: 18px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-  .cat-tab { font-size: 13px; }
-  .filter-btn { display: none !important; }
-  .marketplace-subtabs {
-    min-height: 36px;
-    height: 36px;
-    padding: 0 12px;
-    gap: 18px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .marketplace-subtab { height: 36px; font-size: 12px; }
-  .customize-subpanel {
-    padding: 9px 12px 7px;
-    max-height: 124px;
-    overflow: hidden;
-  }
-  .subcat-cards-row {
-    gap: 8px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .subcat-card { width: 64px; gap: 5px; }
-  .subcat-box { width: 58px; height: 58px; border-radius: 10px; }
-  .subcat-label { font-size: 10px; }
-  .subcat-dropdown-row { margin-top: 8px; }
-  .catalog-scroll {
-    flex: 1 1 auto;
-    min-height: 0;
-    height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
-    padding: 12px 12px 24px;
-    touch-action: pan-y;
-  }
-  .section-header { margin-bottom: 10px; }
-  .section-title { font-size: 16px; }
-  .items-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px 10px;
-  }
-  .item-thumb { border-radius: 9px; }
-  .item-name { font-size: 12px; }
-  .item-creator { font-size: 10px; }
-  .viewport-wrap {
-    flex: 1 1 auto;
-    min-height: 0;
-    height: 0;
-    touch-action: none;
-  }
-  #avatar-canvas {
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-  }
-  .floating-tools {
-    top: 10px;
-    left: 10px;
-    gap: 7px;
-  }
-  .tool-pill { width: 36px; padding: 4px; }
-  .marketplace-bottom-bar {
-    flex: 0 0 auto;
-    padding: 8px 10px;
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
-  }
-  .buy-primary-btn { height: 38px; }
-  .more-options-btn { display: none !important; }
-  .body-parts-backdrop { z-index: 20; }
-}
-@media (max-width: 380px) {
-  .category-tabs { gap: 14px; }
-  .items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-</style>
-
-  <!-- Three.js + FBXLoader -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
+    #avatarMobileCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
+    .fbx-loader-box.hidden{display:none;}
+    .search-field{display:none;position:absolute;right:12px;top:58px;z-index:15;width:min(70%,260px);padding:9px 12px;border-radius:18px;border:1px solid #454852;background:#202229;color:#fff;font-size:14px;outline:none;}
+    .search-field.open{display:block;}
+    .sub-tab{white-space:nowrap;}
+  </style>
 </head>
 <body>
 
-  <!-- ==================== ЛЕВАЯ ПАНЕЛЬ ==================== -->
-  <div class="left-panel">
-    <div class="top-header">
-      <div class="mode-switch">
-        <button class="mode-btn active" id="btn-marketplace">Marketplace</button>
-        <button class="mode-btn" id="btn-customize">Customize</button>
+  <div class="app-container" id="appContainer" data-model="avatar.fbx">
+    <!-- Верхняя сцена с бесконечной загрузкой avatar.fbx -->
+    <div class="viewport-area">
+      <canvas id="avatarMobileCanvas" aria-label="3D avatar preview"></canvas><div class="fbx-loader-box" id="fbxLoader"><svg class="spinner-svg" width="46" height="46" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="4.5"/><path d="M25 5 A20 20 0 0 1 45 25" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/></svg></div>
+
+      <!-- Верхняя панель -->
+      <div class="top-bar">
+        <button class="icon-btn" aria-label="Back">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+        </button>
+
+        <!-- Детализированные кнопки Marketplace и Customize со скользящей капсулой -->
+        <div class="segmented-control" id="topSegmentedControl" role="tablist">
+          <div class="seg-indicator" id="segIndicator"></div>
+          <button class="seg-tab active" role="tab" aria-selected="true" data-mode="Marketplace" onclick="switchTopTab(this)">Marketplace</button>
+          <button class="seg-tab" role="tab" aria-selected="false" data-mode="Customize" onclick="switchTopTab(this)">Customize</button>
+        </div>
+
+        <button class="icon-btn" id="mobileSearchToggle" aria-label="Search">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7.5"/>
+            <line x1="20.5" y1="20.5" x2="16.35" y2="16.35"/>
+          </svg>
+        </button>
+      </div>
+      <input class="search-field" id="mobileSearchField" type="search" placeholder="Search items..." autocomplete="off">
+
+      <!-- Боковая панель слева -->
+      <div class="left-floating-pill">
+        <div class="mini-avatar-circle">
+          <svg class="spinner-svg" width="18" height="18" viewBox="0 0 50 50">
+            <circle cx="25" cy="25" r="20" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="5"/>
+            <path d="M25 5 A20 20 0 0 1 45 25" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <button class="pill-tool-btn" aria-label="Settings" onclick="openPartsModal()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="6.5" r="3.2"/>
+            <path d="M4.5 19.5c0-3.2 2.4-5.5 5.5-5.5 1.3 0 2.4.4 3.3 1"/>
+            <circle cx="17.5" cy="17.5" r="2.3"/>
+            <path d="M17.5 13.8v1.2M17.5 20v1.2M13.8 17.5H15M20 17.5h1.2M14.9 14.9l.8.8M19.3 19.3l.8.8M20.1 14.9l-.8.8M15.7 19.3l-.8.8"/>
+          </svg>
+        </button>
       </div>
 
-      <div class="search-input-wrap" id="search-wrap">
-        <input type="text" class="search-input" id="search-input" placeholder="Search..." />
-      </div>
-
-      <button class="search-btn" id="search-toggle" title="Search">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      <!-- Баланс -->
+      <div class="balance-pill">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <polygon points="12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="9.5" y="9.5" width="5" height="5" fill="#ffffff"/>
         </svg>
-      </button>
-    </div>
-
-    <div class="category-bar">
-      <div class="category-tabs" id="category-tabs">
-        <button class="cat-tab active" data-cat="Avatars">Avatars</button>
-        <button class="cat-tab" data-cat="Backgrounds">Backgrounds</button>
-        <button class="cat-tab" data-cat="Body">Body</button>
-        <button class="cat-tab" data-cat="Clothing">Clothing</button>
-        <button class="cat-tab" data-cat="Accessories">Accessories</button>
-        <button class="cat-tab" data-cat="Animations">Animations</button>
+        <span>0</span>
       </div>
 
-      <button class="filter-btn" id="filter-btn" title="Filters">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="4" y1="6" x2="20" y2="6"></line>
-          <circle cx="9" cy="6" r="2" fill="#121214"></circle>
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <circle cx="15" cy="12" r="2" fill="#121214"></circle>
-          <line x1="4" y1="18" x2="20" y2="18"></line>
-          <circle cx="11" cy="18" r="2" fill="#121214"></circle>
-        </svg>
-      </button>
-    </div>
-
-    <div class="marketplace-subtabs" id="marketplace-subtabs" aria-label="Marketplace subcategories"></div>
-
-    <!-- Блок подкатегорий для Customize -->
-    <div class="customize-subpanel" id="customize-subpanel">
-      <div class="subcat-cards-row" id="subcat-cards-row"></div>
-      <div class="subcat-dropdown-row" id="subcat-dropdown-row">
-        <span class="subcat-prefix-text" id="subcat-prefix-text">Body Parts</span>
-        <button class="subcat-pill-select" id="subcat-pill-select">
-          <span id="subcat-pill-label">Full Body</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"></polyline>
+      <!-- Undo / Redo -->
+      <div class="history-pill">
+        <button class="history-btn" aria-label="Undo">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14L4 9l5-5"/>
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+          </svg>
+        </button>
+        <button class="history-btn" aria-label="Redo">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 14l5-5-5-5"/>
+            <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/>
           </svg>
         </button>
       </div>
     </div>
 
-    <div class="catalog-scroll" id="catalog-scroll">
-      <div class="section-header" id="section-header">
-        <div class="section-title" id="section-title">Avatars</div>
-        <div class="items-count" id="items-count">10 items</div>
-      </div>
-      <div class="items-grid" id="items-grid"></div>
-    </div>
-  </div>
-
-  <!-- ==================== МОДАЛЬНОЕ ОКНО SHOW BODY PARTS ==================== -->
-  <div class="body-parts-backdrop" id="body-parts-backdrop">
-    <div class="body-parts-modal">
-      <div class="modal-header">
-        <div class="modal-title" id="modal-title">Show Body Parts</div>
-        <button class="modal-close-btn" id="modal-close-btn" title="Close">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+    <!-- Управляемое нижнее меню (шторка) -->
+    <div class="bottom-sheet" id="bottomSheet">
+      <div class="sheet-drag-zone" id="sheetDragZone" title="Потяните вверх или вниз, или нажмите">
+        <div class="sheet-handle"></div>
       </div>
 
-      <div class="radio-list" id="modal-radio-list"></div>
-
-      <button class="modal-apply-btn" id="modal-apply-btn">Apply</button>
-    </div>
-  </div>
-
-  <!-- ==================== ПРАВАЯ ПАНЕЛЬ (3D + НИЖНЯЯ ПАНЕЛЬ ПОКУПКИ) ==================== -->
-  <div class="right-panel" id="right-panel">
-    <div class="viewport-wrap" id="viewport-wrap">
-      <canvas id="avatar-canvas"></canvas>
-
-      <div class="loading-overlay" id="loading-overlay">
-        <div class="spinner"></div>
+      <div class="category-bar" id="categoryBar">
+        <button class="cat-tab active" onclick="switchCatTab(this, 'Avatars')">Avatars</button>
+        <button class="cat-tab" onclick="switchCatTab(this, 'Backgrounds')">Backgrounds</button>
+        <button class="cat-tab" onclick="switchCatTab(this, 'Body')">Body</button>
+        <button class="cat-tab" onclick="switchCatTab(this, 'Clothing')">Clothing</button>
+        <button class="cat-tab" onclick="switchCatTab(this, 'Accessories')">Accessories</button>
+        <button class="cat-tab" onclick="switchCatTab(this, 'Animations')">Animations</button>
       </div>
 
-      <!-- Плавающие инструменты слева -->
-      <div class="floating-tools">
-        <div class="tool-pill">
-          <button class="tool-icon-btn active" id="btn-pose" title="Animation / Pose">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="12" cy="5" r="2.5"/>
-              <path d="M9 9h6l2 5h-2.5l-1-3v8h-3v-8l-1 3H7l2-5z"/>
-            </svg>
-          </button>
+      <div class="sub-tabs" id="subTabsBar">
+        <button class="sub-tab active" onclick="switchSubTab(this)">Body Parts</button>
+        <button class="sub-tab" onclick="switchSubTab(this)">Full Body</button>
+      </div>
+
+      <div class="catalog-scroll">
+        <div class="section-header">
+          <h2 class="section-title" id="sectionTitle">Avatars</h2>
+          <span class="items-count" id="mobileItemsCount">10 items</span>
         </div>
 
-        <div class="tool-pill">
-          <button class="tool-icon-btn" id="btn-undo" title="Reset Camera">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 14L4 9l5-5"/>
-              <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
-            </svg>
-          </button>
-        </div>
+        <div class="items-grid" id="itemsGrid"></div>
+      </div>
+
+      <div class="bottom-actions" id="bottomActions">
+        <button class="action-btn" id="leftActionBtn" onclick="openPartsModal()">Show Body Parts</button>
+        <button class="action-btn primary" id="rightActionBtn" onclick="handlePrimaryAction()">Apply</button>
       </div>
     </div>
 
-    <!-- Нижняя панель при выборе вещи в Marketplace -->
-    <div class="marketplace-bottom-bar" id="marketplace-bottom-bar">
-      <button class="buy-primary-btn" id="buy-primary-btn">
-        <svg class="buy-robux-icon" id="buy-robux-icon" viewBox="0 0 24 24">
-          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/>
-        </svg>
-        <span id="buy-btn-text">0</span>
-      </button>
-
-      <button class="more-options-btn" id="more-options-btn" title="More">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9"></circle>
-          <circle cx="8.5" cy="12" r="1" fill="currentColor"></circle>
-          <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
-          <circle cx="15.5" cy="12" r="1" fill="currentColor"></circle>
-        </svg>
-      </button>
+    <!-- Окно выбора частей тела (Show Body Parts) -->
+    <div class="modal-backdrop" id="partsModal" onclick="if(event.target===this) closePartsModal()">
+      <div class="modal-card">
+        <div class="modal-title">Show Body Parts</div>
+        <div class="parts-list">
+          <button class="part-btn active" onclick="selectBodyPart(this)">Full Body</button>
+          <button class="part-btn" onclick="selectBodyPart(this)">Torso</button>
+          <button class="part-btn" onclick="selectBodyPart(this)">Right Arm</button>
+          <button class="part-btn" onclick="selectBodyPart(this)">Left Arm</button>
+          <button class="part-btn" onclick="selectBodyPart(this)">Right Leg</button>
+          <button class="part-btn" onclick="selectBodyPart(this)">Left Leg</button>
+        </div>
+        <button class="action-btn primary" style="width: 100%;" onclick="closePartsModal()">Apply</button>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== СКРИПТЫ ==================== -->
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
-
-    const robuxSvg = `<svg class="robux-mini" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/></svg>`;
-
-    const subIcons = {
-      fullBody: `<svg width="38" height="44" viewBox="0 0 40 48" fill="#d1d4dc"><rect x="15" y="4" width="10" height="9" rx="2"/><rect x="12" y="15" width="16" height="15" rx="2"/><path d="M10 16 L4 27 L7 29 L12 20 Z"/><path d="M30 16 L36 27 L33 29 L28 20 Z"/><rect x="13" y="31" width="6" height="13" rx="1.5"/><rect x="21" y="31" width="6" height="13" rx="1.5"/></svg>`,
-      hair: `<svg width="42" height="42" viewBox="0 0 48 48" fill="#2b2d33"><path d="M12 38 C10 22, 13 9, 24 9 C35 9, 38 22, 36 38 L30 38 C30 27, 29 20, 24 18 C19 20, 18 27, 18 38 Z"/></svg>`,
-      head: `<svg width="40" height="40" viewBox="0 0 48 48"><rect x="12" y="8" width="24" height="32" rx="10" fill="#8b8e96"/><circle cx="19" cy="22" r="2" fill="#18191c"/><circle cx="29" cy="22" r="2" fill="#18191c"/><rect x="20" y="30" width="8" height="2" rx="1" fill="#18191c"/></svg>`,
-      build: `<svg width="38" height="38" viewBox="0 0 48 48" fill="#6b707a"><circle cx="18" cy="14" r="3.5"/><rect x="14" y="19" width="8" height="11" rx="2"/><rect x="15" y="31" width="2.5" height="8"/><rect x="19.5" y="31" width="2.5" height="8"/><path d="M32 13 L32 35 M29 16 L32 13 L35 16 M29 32 L32 35 L35 32" stroke="#6b707a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
-      skin: `<svg width="38" height="38" viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="#9c7a63" stroke="#e4e6eb" stroke-width="2"/></svg>`
-    };
-
-    const filterMenus = {
-      'Full Body': {
-        title: 'Show Body Parts',
-        options: ['Full Body', 'Torso', 'Right Arm', 'Left Arm', 'Right Leg', 'Left Leg']
-      },
-      'Hair': {
-        title: 'Show Hair',
-        options: ['All Hair', 'Long Hair', 'Short Hair']
-      },
-      'Head': {
-        title: 'Show Head Parts',
-        options: ['Classic Heads', 'Dynamic Heads', 'Faces']
-      },
-      'Build': {
-        title: 'Body Scale',
-        options: ['Standard R15', 'Tall', 'Compact']
-      },
-      'Skin': {
-        title: 'Skin Tone',
-        options: ['All Tones', 'Warm', 'Cool']
-      }
-    };
-
-    const customizeSubcategories = {
-      Body: {
-        prefix: 'Body Parts',
-        items: [
-          { id: 'Full Body', label: 'Full Body', icon: subIcons.fullBody },
-          { id: 'Hair', label: 'Hair', icon: subIcons.hair },
-          { id: 'Head', label: 'Head', icon: subIcons.head },
-          { id: 'Build', label: 'Build', icon: subIcons.build },
-          { id: 'Skin', label: 'Skin', icon: subIcons.skin }
-        ]
-      },
-      Avatars: {
-        prefix: 'Characters',
-        items: [
-          { id: 'Purchased', label: 'Purchased', icon: subIcons.fullBody },
-          { id: 'Creations', label: 'Creations', icon: subIcons.build }
-        ]
-      },
-      Backgrounds: {
-        prefix: 'Scenes',
-        items: [
-          { id: 'All Scenes', label: 'All Scenes', icon: subIcons.skin }
-        ]
-      },
-      Clothing: {
-        prefix: 'Apparel',
-        items: [
-          { id: 'Tops', label: 'Tops', icon: subIcons.fullBody },
-          { id: 'Bottoms', label: 'Bottoms', icon: subIcons.build },
-          { id: 'Outerwear', label: 'Outerwear', icon: subIcons.hair }
-        ]
-      },
-      Accessories: {
-        prefix: 'Gear',
-        items: [
-          { id: 'Head', label: 'Head', icon: subIcons.head },
-          { id: 'Face', label: 'Face', icon: subIcons.skin },
-          { id: 'Back', label: 'Back', icon: subIcons.fullBody }
-        ]
-      },
-      Animations: {
-        prefix: 'Emotes & Packs',
-        items: [
-          { id: 'Idle', label: 'Idle', icon: subIcons.fullBody },
-          { id: 'Walk', label: 'Walk', icon: subIcons.build }
-        ]
-      }
-    };
-
+  <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+  <script>
     const catalogData = {
       Avatars: [
         { id: 'av1', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Purchased', modelPath: './avatar.fbx' },
@@ -1189,572 +717,61 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
         { id: 'an9', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Idle' },
         { id: 'an10', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Idle' }
       ]
-    };
-
-    let currentMode = 'Marketplace';
-    let currentCategory = 'Avatars';
-    let currentSubcategory = 'Full Body';
-    let currentMarketplaceSubcategory = '';
-    let selectedBodyPartOption = 'Full Body';
-    let tempBodyPartOption = 'Full Body';
-    let searchQuery = '';
-    let selectedMarketplaceItem = null;
-    const equippedSet = new Set(['av1', 'bg1', 'bd1', 'bd6', 'bd8', 'bd9', 'bd10', 'cl1', 'ac1', 'an1']);
-
-    const bottomBar = document.getElementById('marketplace-bottom-bar');
-    const buyPrimaryBtn = document.getElementById('buy-primary-btn');
-    const buyRobuxIcon = document.getElementById('buy-robux-icon');
-    const buyBtnText = document.getElementById('buy-btn-text');
-    const moreOptionsBtn = document.getElementById('more-options-btn');
-    const filterBtn = document.getElementById('filter-btn');
-
-    const marketplaceSubtabs = document.getElementById('marketplace-subtabs');
-    const customizeSubpanel = document.getElementById('customize-subpanel');
-    const subcatCardsRow = document.getElementById('subcat-cards-row');
-    const subcatDropdownRow = document.getElementById('subcat-dropdown-row');
-    const subcatPrefixText = document.getElementById('subcat-prefix-text');
-    const subcatPillSelect = document.getElementById('subcat-pill-select');
-    const subcatPillLabel = document.getElementById('subcat-pill-label');
-    const sectionHeader = document.getElementById('section-header');
-
-    const bodyPartsBackdrop = document.getElementById('body-parts-backdrop');
-    const modalTitle = document.getElementById('modal-title');
-    const modalRadioList = document.getElementById('modal-radio-list');
-    const modalCloseBtn = document.getElementById('modal-close-btn');
-    const modalApplyBtn = document.getElementById('modal-apply-btn');
-
-    const btnMarket = document.getElementById('btn-marketplace');
-    const btnCustom = document.getElementById('btn-customize');
-
-    function openFilterModal() {
-      const menuConfig = filterMenus[currentSubcategory] || {
-        title: `Show ${currentSubcategory}`,
-        options: [currentSubcategory]
-      };
-      modalTitle.textContent = menuConfig.title;
-
-      if (!menuConfig.options.includes(selectedBodyPartOption)) {
-        selectedBodyPartOption = menuConfig.options[0];
-      }
-      tempBodyPartOption = selectedBodyPartOption;
-
-      renderModalRadios(menuConfig.options);
-      bodyPartsBackdrop.classList.add('open');
     }
-
-    function renderModalRadios(options) {
-      modalRadioList.innerHTML = options.map(opt => `
-        <div class="radio-option ${opt === tempBodyPartOption ? 'selected' : ''}" data-opt="${opt}">
-          <div class="radio-circle"></div>
-          <span>${opt}</span>
-        </div>
-      `).join('');
-
-      document.querySelectorAll('.radio-option').forEach(row => {
-        row.addEventListener('click', () => {
-          tempBodyPartOption = row.getAttribute('data-opt');
-          renderModalRadios(options);
-        });
-      });
-    }
-
-    subcatPillSelect.addEventListener('click', openFilterModal);
-
-    modalCloseBtn.addEventListener('click', () => {
-      bodyPartsBackdrop.classList.remove('open');
-    });
-
-    bodyPartsBackdrop.addEventListener('click', (e) => {
-      if (e.target === bodyPartsBackdrop) {
-        bodyPartsBackdrop.classList.remove('open');
-      }
-    });
-
-    modalApplyBtn.addEventListener('click', () => {
-      selectedBodyPartOption = tempBodyPartOption;
-      subcatPillLabel.textContent = selectedBodyPartOption;
-      bodyPartsBackdrop.classList.remove('open');
-      renderCatalog();
-    });
-
-    const marketplaceSubcategoryOptions = {
-      Body: ['Heads', 'Faces', 'Torsos', 'Arms', 'Legs', 'Skin'],
-      Clothing: ['Shirts', 'T-Shirts', 'Sweaters', 'Jackets', 'Pants', 'Shorts'],
-      Accessories: ['Head', 'Face', 'Neck', 'Shoulder', 'Front', 'Back', 'Waist']
-    };
-
-    function renderMarketplaceSubtabs() {
-      if (currentMode !== 'Marketplace' || !marketplaceSubcategoryOptions[currentCategory]) {
-        marketplaceSubtabs.classList.remove('visible');
-        marketplaceSubtabs.innerHTML = '';
-        return;
-      }
-      const options = marketplaceSubcategoryOptions[currentCategory];
-      if (!options.includes(currentMarketplaceSubcategory)) currentMarketplaceSubcategory = options[0];
-      marketplaceSubtabs.classList.add('visible');
-      marketplaceSubtabs.innerHTML = options.map(label =>
-        '<button type="button" class="marketplace-subtab ' +
-        (label === currentMarketplaceSubcategory ? 'active' : '') +
-        '" data-market-subcat="' + label + '">' + label + '</button>'
-      ).join('');
-      marketplaceSubtabs.querySelectorAll('.marketplace-subtab').forEach(button => {
-        button.addEventListener('click', () => {
-          currentMarketplaceSubcategory = button.dataset.marketSubcat;
-          renderMarketplaceSubtabs();
-          renderCatalog();
-        });
-      });
-    }
-
-    function itemMatchesMarketplaceSubcategory(item) {
-      const selected = currentMarketplaceSubcategory;
-      if (!selected) return true;
-      if (currentCategory === 'Clothing') {
-        const map = {
-          Shirts: ['Tops'], 'T-Shirts': ['Tops'], Sweaters: ['Outerwear'],
-          Jackets: ['Outerwear'], Pants: ['Bottoms'], Shorts: ['Bottoms']
-        };
-        return (map[selected] || []).includes(item.sub);
-      }
-      if (currentCategory === 'Accessories') {
-        return item.sub === selected;
-      }
-      if (currentCategory === 'Body') {
-        const map = {
-          Heads: ['Head'], Faces: ['Head'], Torsos: ['Build', 'Full Body'],
-          Arms: ['Build', 'Full Body'], Legs: ['Build', 'Full Body'], Skin: ['Skin']
-        };
-        return (map[selected] || []).includes(item.sub);
-      }
-      return true;
-    }
-
-    const customizeTabOptions = {
-      Avatars: ['Purchased', 'Creations'],
-      Backgrounds: ['All Scenes'],
-      Clothing: ['Shirts', 'T-Shirts', 'Sweaters', 'Jackets', 'Pants', 'Shorts'],
-      Accessories: ['Head', 'Face', 'Back'],
-      Animations: ['Idle', 'Walk']
-    };
-
-    function customizeItemMatchesSubcategory(item) {
-      const selected = currentSubcategory;
-      if (currentCategory === 'Clothing') {
-        const map = {
-          Shirts: ['Tops'], 'T-Shirts': ['Tops'],
-          Sweaters: ['Outerwear'], Jackets: ['Outerwear'],
-          Pants: ['Bottoms'], Shorts: ['Bottoms']
-        };
-        return (map[selected] || []).includes(item.sub);
-      }
-      return item.sub === selected;
-    }
-
-    function renderCustomizeTabs() {
-      if (currentMode !== 'Customize') return;
-      const options = customizeTabOptions[currentCategory];
-      if (currentCategory === 'Body' || !options) {
-        marketplaceSubtabs.classList.remove('visible', 'customize-tabs');
-        marketplaceSubtabs.innerHTML = '';
-        return;
-      }
-
-      if (!options.includes(currentSubcategory)) {
-        currentSubcategory = options[0];
-      }
-      marketplaceSubtabs.classList.add('visible', 'customize-tabs');
-      marketplaceSubtabs.innerHTML = options.map(label =>
-        '<button type="button" class="marketplace-subtab ' +
-        (label === currentSubcategory ? 'active' : '') +
-        '" data-customize-subcat="' + label + '">' + label + '</button>'
-      ).join('');
-      marketplaceSubtabs.querySelectorAll('.marketplace-subtab').forEach(button => {
-        button.addEventListener('click', () => {
-          currentSubcategory = button.dataset.customizeSubcat;
-          renderCustomizeTabs();
-          renderCatalog();
-        });
-      });
-    }
-
-    function renderCustomizeSubpanel() {
-      if (currentMode !== 'Customize') {
-        customizeSubpanel.classList.remove('visible');
-        filterBtn.style.visibility = 'visible';
-        sectionHeader.style.display = 'flex';
-        return;
-      }
-
-      filterBtn.style.visibility = 'hidden';
-      sectionHeader.style.display = 'none';
-
-      if (currentCategory !== 'Body') {
-        customizeSubpanel.classList.remove('visible');
-        renderCustomizeTabs();
-        return;
-      }
-      marketplaceSubtabs.classList.remove('customize-tabs');
-      customizeSubpanel.classList.add('visible');
-      marketplaceSubtabs.classList.remove('visible');
-
-      const config = customizeSubcategories[currentCategory];
-      if (!config) return;
-
-      if (!config.items.some(i => i.id === currentSubcategory)) {
-        currentSubcategory = config.items[0].id;
-      }
-
-      if (currentCategory === 'Body' && currentSubcategory === 'Full Body') {
-        subcatDropdownRow.classList.remove('hidden');
-        subcatPrefixText.textContent = 'Body Parts';
-        const menuOpts = filterMenus['Full Body'].options;
-        if (!menuOpts.includes(selectedBodyPartOption)) {
-          selectedBodyPartOption = 'Full Body';
-        }
-        subcatPillLabel.textContent = selectedBodyPartOption;
-      } else {
-        subcatDropdownRow.classList.remove('hidden');
-        subcatPrefixText.textContent = config.prefix;
-        selectedBodyPartOption = currentSubcategory;
-        subcatPillLabel.textContent = currentSubcategory;
-      }
-
-      subcatCardsRow.innerHTML = config.items.map(sub => `
-        <div class="subcat-card ${sub.id === currentSubcategory ? 'active' : ''}" data-sub="${sub.id}">
-          <div class="subcat-box">
-            ${sub.icon}
-          </div>
-          <div class="subcat-label">${sub.label}</div>
-        </div>
-      `).join('');
-
-      document.querySelectorAll('.subcat-card').forEach(card => {
-        card.addEventListener('click', () => {
-          currentSubcategory = card.getAttribute('data-sub');
-          selectedBodyPartOption = currentSubcategory;
-          renderCustomizeSubpanel();
-          renderCatalog();
-        });
-      });
-    }
-
-    function updateBottomBar() {
-      if (currentMode === 'Marketplace' && selectedMarketplaceItem) {
-        bottomBar.classList.add('visible');
-        if (selectedMarketplaceItem.owned) {
-          buyPrimaryBtn.classList.add('manage-state');
-          buyRobuxIcon.style.display = 'none';
-          buyBtnText.textContent = 'Manage in Customize';
-          moreOptionsBtn.classList.add('hidden');
-        } else {
-          buyPrimaryBtn.classList.remove('manage-state');
-          buyRobuxIcon.style.display = 'block';
-          buyBtnText.textContent = `${selectedMarketplaceItem.price}`;
-          moreOptionsBtn.classList.remove('hidden');
-        }
-      } else {
-        bottomBar.classList.remove('visible');
-      }
-      resizeRenderer();
-    }
-
-    buyPrimaryBtn.addEventListener('click', () => {
-      if (!selectedMarketplaceItem || selectedMarketplaceItem.owned) return;
-      selectedMarketplaceItem.owned = true;
-      equippedSet.add(selectedMarketplaceItem.id);
-      updateBottomBar();
-      renderCatalog();
-    });
-
-    function createCardHTML(item) {
-      const isSelected = currentMode === 'Marketplace'
-        ? selectedMarketplaceItem && selectedMarketplaceItem.id === item.id
-        : equippedSet.has(item.id);
-
-      return `
-        <div class="item-card ${isSelected ? 'equipped' : ''}" data-id="${item.id}">
-          <div class="item-thumb">
-            <div class="thumb-spinner"></div>
-          </div>
-          <div class="item-name">Not Available</div>
-          <div class="item-creator">${item.creator}</div>
-          ${currentMode === 'Marketplace' ? `
-            <div class="item-price">
-              ${robuxSvg}
-              <span>0</span>
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    function renderCatalog() {
-      const grid = document.getElementById('items-grid');
-      const titleEl = document.getElementById('section-title');
-      const countEl = document.getElementById('items-count');
-
-      let list = catalogData[currentCategory] || [];
-
-      if (currentMode === 'Marketplace' && marketplaceSubcategoryOptions[currentCategory]) {
-        list = list.filter(itemMatchesMarketplaceSubcategory);
-      }
-
-      if (currentMode === 'Customize') {
-        if (currentCategory === 'Body') {
-          list = list.filter(item => item.owned);
-        } else {
-          list = list.filter(item => item.owned && customizeItemMatchesSubcategory(item));
-        }
-      }
-      if (searchQuery) {
-        list = list.filter(item => item.name.toLowerCase().includes(searchQuery.toLowerCase()));
-      }
-
-      titleEl.textContent = currentMode === 'Marketplace' && currentMarketplaceSubcategory
-        ? currentMarketplaceSubcategory
-        : currentMode === 'Customize' && currentCategory !== 'Body' && customizeTabOptions[currentCategory]
-          ? currentSubcategory : currentCategory;
-      countEl.textContent = `${list.length} items`;
-      grid.innerHTML = list.map(createCardHTML).join('');
-
-      document.querySelectorAll('.item-card').forEach(card => {
-        card.addEventListener('click', () => {
-          const id = card.getAttribute('data-id');
-          const allItems = Object.values(catalogData).flat();
-          const item = allItems.find(i => i.id === id);
-          if (!item) return;
-
-          if (currentMode === 'Marketplace') {
-            if (selectedMarketplaceItem && selectedMarketplaceItem.id === id) {
-              selectedMarketplaceItem = null;
-            } else {
-              selectedMarketplaceItem = item;
-              handleItemSelect(id);
-            }
-            updateBottomBar();
-          } else {
-            if (equippedSet.has(id)) {
-              equippedSet.delete(id);
-            } else {
-              equippedSet.add(id);
-            }
-            handleItemSelect(id);
-          }
-          renderCatalog();
-        });
-      });
-    }
-
-    function setActiveCategoryTab(cat) {
-      currentCategory = cat;
-      currentMarketplaceSubcategory = (marketplaceSubcategoryOptions[cat] || [])[0] || '';
-      if (currentMode === 'Marketplace') renderMarketplaceSubtabs();
-      else renderCustomizeTabs();
-      document.querySelectorAll('.cat-tab').forEach(t => {
-        t.classList.toggle('active', t.getAttribute('data-cat') === cat);
-      });
-    }
-
-    btnMarket.addEventListener('click', () => {
-      currentMode = 'Marketplace';
-      btnMarket.classList.add('active');
-      btnCustom.classList.remove('active');
-      renderMarketplaceSubtabs();
-      renderCustomizeSubpanel();
-      updateBottomBar();
-      renderCatalog();
-    });
-
-    btnCustom.addEventListener('click', () => {
-      currentMode = 'Customize';
-      btnCustom.classList.add('active');
-      btnMarket.classList.remove('active');
-      marketplaceSubtabs.classList.remove('visible');
-      setActiveCategoryTab('Body');
-      currentSubcategory = 'Full Body';
-      marketplaceSubtabs.classList.remove('visible', 'customize-tabs');
-      selectedBodyPartOption = 'Full Body';
-      renderCustomizeSubpanel();
-      updateBottomBar();
-      renderCatalog();
-    });
-
-    document.querySelectorAll('.cat-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        setActiveCategoryTab(tab.getAttribute('data-cat'));
-        renderCustomizeTabs();
-        renderCustomizeSubpanel();
-        renderCatalog();
-      });
-    });
-
-    const searchToggle = document.getElementById('search-toggle');
-    const searchWrap = document.getElementById('search-wrap');
-    const searchInput = document.getElementById('search-input');
-
-    searchToggle.addEventListener('click', () => {
-      searchWrap.classList.toggle('open');
-      if (searchWrap.classList.contains('open')) searchInput.focus();
-    });
-
-    searchInput.addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      renderCatalog();
-    });
-
-    // === 2. 3D СЦЕНА ===
-    const viewportWrap = document.getElementById('viewport-wrap');
-    const canvas = document.getElementById('avatar-canvas');
-    const loadingOverlay = document.getElementById('loading-overlay');
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x3d3e42);
-
-    const camera = new THREE.PerspectiveCamera(
-      40,
-      viewportWrap.clientWidth / viewportWrap.clientHeight,
-      0.1,
-      100
-    );
-    camera.position.set(0, 1.35, 3.6);
-
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setSize(viewportWrap.clientWidth, viewportWrap.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.target.set(0, 1.05, 0);
-    controls.minDistance = 1.4;
-    controls.maxDistance = 6.5;
-
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3b3c42, 1.5);
-    hemiLight.position.set(0, 10, 0);
-    scene.add(hemiLight);
-
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
-    dirLight.position.set(3, 8, 5);
-    scene.add(dirLight);
-
-    const activeAvatarGroup = new THREE.Group();
-    scene.add(activeAvatarGroup);
-
-    const fbxLoader = new FBXLoader();
-
-    function loadAvatarFBX(path = './avatar.fbx') {
-      loadingOverlay.classList.remove('hidden');
-
-      while (activeAvatarGroup.children.length > 0) {
-        activeAvatarGroup.remove(activeAvatarGroup.children[0]);
-      }
-
-      fbxLoader.load(
-        path,
-        (fbxObject) => {
-          const box = new THREE.Box3().setFromObject(fbxObject);
-          const size = box.getSize(new THREE.Vector3());
-          const maxDim = Math.max(size.x, size.y, size.z);
-          if (maxDim > 0) {
-            fbxObject.scale.setScalar(2.25 / maxDim);
-          }
-
-          const scaledBox = new THREE.Box3().setFromObject(fbxObject);
-          const center = scaledBox.getCenter(new THREE.Vector3());
-          fbxObject.position.x -= center.x;
-          fbxObject.position.z -= center.z;
-          fbxObject.position.y -= scaledBox.min.y;
-
-          fbxObject.traverse((child) => {
-            if (child.isMesh && child.material) {
-              const mats = Array.isArray(child.material) ? child.material : [child.material];
-              mats.forEach(m => {
-                if (m.map) {
-                  m.map.colorSpace = THREE.SRGBColorSpace;
-                  m.needsUpdate = true;
-                }
-              });
-            }
-          });
-
-          activeAvatarGroup.add(fbxObject);
-          loadingOverlay.classList.add('hidden');
-        },
-        undefined,
-        () => {
-          loadingOverlay.classList.remove('hidden');
-        }
-      );
-    }
-
-    loadAvatarFBX('./avatar.fbx');
-
-    function handleItemSelect(id) {
-      const allItems = Object.values(catalogData).flat();
-      const item = allItems.find(i => i.id === id);
-      if (!item) return;
-
-      if (item.bgHex) {
-        scene.background = new THREE.Color(item.bgHex);
-      }
-      if (item.modelPath) {
-        loadAvatarFBX(item.modelPath);
-      }
-    }
-
-    let idleBob = true;
-
-    document.getElementById('btn-pose').addEventListener('click', (e) => {
-      idleBob = !idleBob;
-      e.currentTarget.classList.toggle('active', idleBob);
-    });
-
-    document.getElementById('btn-undo').addEventListener('click', () => {
-      activeAvatarGroup.rotation.y = 0;
-      camera.position.set(0, 1.35, 3.6);
-      controls.target.set(0, 1.05, 0);
-    });
-
-    function resizeRenderer() {
-      const w = viewportWrap.clientWidth;
-      const h = viewportWrap.clientHeight;
-      if (w > 0 && h > 0) {
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      }
-    }
-
-    window.addEventListener('resize', resizeRenderer);
-
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-      if (idleBob) {
-        activeAvatarGroup.position.y = Math.sin(t * 2.2) * 0.015;
-      }
-      controls.update();
-      renderer.render(scene, camera);
-    }
-
-    renderCatalog();
-    animate();
+    let currentMode='Marketplace', currentCategory='Avatars', selectedCardIndex=null;
+    let currentSubcategory='Purchased', currentMarketplaceSubcategory='', searchQuery='', selectedBodyPartOption='Full Body';
+    const equippedSet=new Set(['av1','bg1','bd1','bd6','bd8','bd9','bd10','cl1','ac1','an1']);
+    const SNAP_POINTS=[18,55,80]; let currentSnapIndex=1,isDragging=false,startY=0,startHeightPx=0,moved=false;
+    const appContainer=document.getElementById('appContainer'),bottomSheet=document.getElementById('bottomSheet'),dragZone=document.getElementById('sheetDragZone');
+    function updateSegIndicator(btn){const el=document.getElementById('segIndicator');if(el&&btn){el.style.width=btn.offsetWidth+'px';el.style.transform='translateX('+ (btn.offsetLeft-3)+'px)';}}
+    function setSheetSnap(n){currentSnapIndex=n;bottomSheet.style.height=SNAP_POINTS[n]+'%';}
+    dragZone.addEventListener('pointerdown',e=>{isDragging=true;moved=false;startY=e.clientY;startHeightPx=bottomSheet.getBoundingClientRect().height;bottomSheet.classList.add('dragging');dragZone.setPointerCapture(e.pointerId);});
+    dragZone.addEventListener('pointermove',e=>{if(!isDragging)return;const d=startY-e.clientY;if(Math.abs(d)>4)moved=true;bottomSheet.style.height=Math.min(Math.max(startHeightPx+d,115),appContainer.clientHeight*.82)+'px';});
+    function endDrag(e){if(!isDragging)return;isDragging=false;bottomSheet.classList.remove('dragging');try{dragZone.releasePointerCapture(e.pointerId)}catch(_){}if(!moved){setSheetSnap((currentSnapIndex+1)%3);return;}const pct=bottomSheet.getBoundingClientRect().height/appContainer.clientHeight*100;setSheetSnap(SNAP_POINTS.reduce((best,v,n)=>Math.abs(v-pct)<Math.abs(SNAP_POINTS[best]-pct)?n:best,0));}
+    dragZone.addEventListener('pointerup',endDrag);dragZone.addEventListener('pointercancel',endDrag);
+    function filteredItems(){let arr=(catalogData[currentCategory]||[]).slice();if(currentMode==='Customize'){arr=arr.filter(x=>x.owned||equippedSet.has(x.id));if(currentCategory==='Avatars')arr=arr.filter(x=>x.sub===currentSubcategory);else if(currentCategory!=='Body')arr=arr.filter(x=>x.sub===currentSubcategory||currentSubcategory==='All Scenes');}
+      if(currentMode==='Marketplace'&&currentMarketplaceSubcategory){const map={Clothing:{Shirts:['Tops'],'T-Shirts':['Tops'],Sweaters:['Outerwear'],Jackets:['Outerwear'],Pants:['Bottoms'],Shorts:['Bottoms']},Accessories:{Head:['Head'],Face:['Face'],Neck:['Neck'],Shoulder:['Shoulder'],Front:['Front'],Back:['Back'],Waist:['Waist']},Body:{Heads:['Head'],Faces:['Head'],Torsos:['Build','Full Body'],Arms:['Build','Full Body'],Legs:['Build','Full Body'],Skin:['Skin']}};if(map[currentCategory])arr=arr.filter(x=>(map[currentCategory][currentMarketplaceSubcategory]||[currentMarketplaceSubcategory]).includes(x.sub));}
+      if(searchQuery)arr=arr.filter(x=>(x.name+' '+x.creator+' '+x.id).toLowerCase().includes(searchQuery));return arr;}
+    function renderSubtabs(){const bar=document.getElementById('subTabsBar');let opts=[];if(currentMode==='Customize'){opts=({Avatars:['Purchased','Creations'],Backgrounds:['All Scenes'],Body:['Full Body','Hair','Head','Build','Skin'],Clothing:['Tops','Bottoms','Outerwear'],Accessories:['Head','Face','Back'],Animations:['Idle','Walk']})[currentCategory]||[];}else{opts=({Body:['Heads','Faces','Torsos','Arms','Legs','Skin'],Clothing:['Shirts','T-Shirts','Sweaters','Jackets','Pants','Shorts'],Accessories:['Head','Face','Neck','Shoulder','Front','Back','Waist']})[currentCategory]||[];}
+      bar.innerHTML='';if(!opts.length){bar.style.display='none';return;}bar.style.display='flex';if(!opts.includes(currentSubcategory))currentSubcategory=opts[0];if(currentMode==='Marketplace'&&!opts.includes(currentMarketplaceSubcategory))currentMarketplaceSubcategory=opts[0];opts.forEach(label=>{const b=document.createElement('button');b.className='sub-tab'+((currentMode==='Customize'?currentSubcategory:currentMarketplaceSubcategory)===label?' active':'');b.textContent=label;b.onclick=()=>{if(currentMode==='Customize')currentSubcategory=label;else currentMarketplaceSubcategory=label;renderSubtabs();renderItems();};bar.appendChild(b);});}
+    function renderItems(){const grid=document.getElementById('itemsGrid');const items=filteredItems();grid.innerHTML='';items.forEach((item,index)=>{const card=document.createElement('div');card.className='item-card'+(selectedCardIndex===item.id?' selected':'');card.innerHTML='<div class="item-thumb"><span style="font-size:22px;color:#8d929d">◇</span></div><div class="item-title"></div><div class="item-creator"></div><div class="item-price"><span>⬡</span><span></span></div>';card.querySelector('.item-title').textContent=item.name;card.querySelector('.item-creator').textContent=item.creator;card.querySelector('.item-price span:last-child').textContent=String(item.price);card.onclick=()=>{selectedCardIndex=selectedCardIndex===item.id?null:item.id;renderItems();updateActions();};grid.appendChild(card);});document.getElementById('mobileItemsCount').textContent=items.length+' items';document.getElementById('sectionTitle').textContent=currentCategory;updateActions();}
+    function updateActions(){document.getElementById('leftActionBtn').textContent='Show Body Parts';const item=(catalogData[currentCategory]||[]).find(x=>x.id===selectedCardIndex);document.getElementById('rightActionBtn').textContent=currentMode==='Marketplace'&&item&&!item.owned?'Get ('+item.price+')':(item?'Apply':'Apply');}
+    function switchTopTab(el){document.querySelectorAll('.seg-tab').forEach(x=>{x.classList.toggle('active',x===el);x.setAttribute('aria-selected',x===el?'true':'false');});currentMode=el.dataset.mode;selectedCardIndex=null;currentSubcategory=currentCategory==='Avatars'?'Purchased':'Full Body';updateSegIndicator(el);renderSubtabs();renderItems();}
+    function switchCatTab(el,title){document.querySelectorAll('.cat-tab').forEach(x=>x.classList.toggle('active',x===el));currentCategory=title;selectedCardIndex=null;currentSubcategory=({Avatars:'Purchased',Backgrounds:'All Scenes',Body:'Full Body',Clothing:'Tops',Accessories:'Head',Animations:'Idle'})[title];currentMarketplaceSubcategory='';renderSubtabs();renderItems();}
+    function switchSubTab(el){document.querySelectorAll('.sub-tab').forEach(x=>x.classList.toggle('active',x===el));}
+    function handlePrimaryAction(){const item=(catalogData[currentCategory]||[]).find(x=>x.id===selectedCardIndex);if(!item)return;if(currentMode==='Marketplace'&&!item.owned){document.getElementById('rightActionBtn').textContent='Not Available';return;}if(item.bgHex!==undefined)window.dispatchEvent(new CustomEvent('avatar-mobile-background',{detail:item.bgHex}));if(item.modelPath)window.dispatchEvent(new CustomEvent('avatar-mobile-model',{detail:item.modelPath}));equippedSet.add(item.id);renderItems();}
+    function openPartsModal(){document.getElementById('partsModal').classList.add('open');}
+    function closePartsModal(){document.getElementById('partsModal').classList.remove('open');}
+    function selectBodyPart(el){document.querySelectorAll('.part-btn').forEach(x=>x.classList.toggle('active',x===el));selectedBodyPartOption=el.textContent.trim();}
+    document.getElementById('mobileSearchToggle').addEventListener('click',()=>{const f=document.getElementById('mobileSearchField');f.classList.toggle('open');if(f.classList.contains('open'))f.focus();else{f.value='';searchQuery='';renderItems();}});
+    document.getElementById('mobileSearchField').addEventListener('input',e=>{searchQuery=e.target.value.trim().toLowerCase();renderItems();});
+    window.addEventListener('DOMContentLoaded',()=>{updateSegIndicator(document.querySelector('.seg-tab.active'));renderSubtabs();renderItems();});
+    window.addEventListener('resize',()=>updateSegIndicator(document.querySelector('.seg-tab.active')));
+    window.switchTopTab=switchTopTab;window.switchCatTab=switchCatTab;window.switchSubTab=switchSubTab;window.handlePrimaryAction=handlePrimaryAction;window.openPartsModal=openPartsModal;window.closePartsModal=closePartsModal;window.selectBodyPart=selectBodyPart;
   </script>
-
+  <script type="module">
+    import * as THREE from 'three';
+    import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+    import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+    const canvas=document.getElementById('avatarMobileCanvas'),wrap=canvas.parentElement,loader=document.getElementById('fbxLoader');
+    const scene=new THREE.Scene();scene.background=new THREE.Color(0x23252c);
+    const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,1.35,3.6);
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+    scene.add(new THREE.HemisphereLight(0xffffff,0x555566,2));const key=new THREE.DirectionalLight(0xffffff,2);key.position.set(3,5,4);scene.add(key);
+    const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,1.05,0);controls.enablePan=false;controls.minDistance=1.6;controls.maxDistance=7;
+    const group=new THREE.Group();scene.add(group);const fbxLoader=new FBXLoader();let idle=true;
+    function loadModel(path){loader.classList.remove('hidden');fbxLoader.load(path,obj=>{while(group.children.length)group.remove(group.children[0]);const box=new THREE.Box3().setFromObject(obj),center=box.getCenter(new THREE.Vector3());obj.position.x-=center.x;obj.position.z-=center.z;obj.position.y-=box.min.y;obj.traverse(o=>{if(o.isMesh&&o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(mat=>{if(mat.map)mat.map.colorSpace=THREE.SRGBColorSpace;});}});group.add(obj);loader.classList.add('hidden');},undefined,()=>loader.classList.remove('hidden'));}
+    loadModel('./avatar.fbx');
+    window.addEventListener('avatar-mobile-model',e=>loadModel(e.detail));
+    window.addEventListener('avatar-mobile-background',e=>scene.background=new THREE.Color(e.detail));
+    function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(w&&h){camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}}
+    new ResizeObserver(resize).observe(wrap);resize();
+    const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);if(idle)group.position.y=Math.sin(clock.getElapsedTime()*2.2)*.015;controls.update();renderer.render(scene,camera);}animate();
+    document.querySelector('.history-btn[aria-label="Undo"]').addEventListener('click',()=>{group.rotation.y=0;camera.position.set(0,1.35,3.6);controls.target.set(0,1.05,0);});
+    document.getElementById('rightActionBtn').addEventListener('dblclick',()=>{idle=!idle;});
+  </script>
 <script id="pinkori-avatar-theme-sync">
-(function(){
-  "use strict";
-  var uncheckedPalette={bg:"#0b1220",card:"#101b36",cardTint:"#142344",border:"#263d70",text:"#f8fbff",textSecondary:"#a9bce5",accent:"#3b82f6"};
-  var accountType=new URLSearchParams(window.location.search).get("accountType")==="unchecked"?"unchecked":(new URLSearchParams(window.location.search).get("accountType")==="discord"?"discord":"");
-  function apply(p){if(!p||typeof p!=="object")return;var r=document.documentElement;var set=function(k,x){if(typeof x==="string"&&x)r.style.setProperty(k,x);};set("--pinkori-bg",p.bg);set("--pinkori-surface",p.card);set("--pinkori-card",p.cardTint||p.card);set("--pinkori-border",p.border);set("--pinkori-text",p.text);set("--pinkori-muted",p.textSecondary);set("--pinkori-accent",p.accent);document.body.dataset.pinkoriTheme=accountType==="unchecked"?"unchecked-blue":"synced";}
-  function applyUnchecked(){accountType="unchecked";apply(uncheckedPalette);}
-  function applyAccountTheme(type,palette){if(type==="unchecked"){applyUnchecked();return;}if(type==="discord"){accountType="discord";if(palette)apply(palette);return;}if(!accountType&&palette)apply(palette);}
-  function restore(){if(accountType==="unchecked"){applyUnchecked();return;}try{var p=JSON.parse(localStorage.getItem("pinkoriDeviceThemePalette")||"null");if(p)apply(p);}catch(_){}}
-  window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.source==="pinkori-theme-bridge"&&d.action==="apply-theme"){applyAccountTheme(d.accountType,d.palette);return;}if(d.source==="pinkori-device-preferences"&&d.action==="theme"&&d.palette){if(accountType==="unchecked")applyUnchecked();else apply(d.palette);}if(d.source==="pinkori-theme-bridge"&&d.action==="account-type")applyAccountTheme(d.accountType,d.palette);});
-  window.addEventListener("storage",function(e){if(e.key==="pinkoriDeviceThemePalette")restore();});restore();
-  if(window.parent!==window)window.parent.postMessage({source:"pinkori-avatar",action:"theme-ready"},"*");
-})();
+(function(){'use strict';var uncheckedPalette={bg:"#0b1220",card:"#101b36",cardTint:"#142344",border:"#263d70",text:"#f8fbff",textSecondary:"#a9bce5",accent:"#3b82f6"};var q=new URLSearchParams(location.search),accountType=q.get("accountType")==="unchecked"?"unchecked":q.get("accountType")==="discord"?"discord":"";function apply(p){if(!p||typeof p!=="object")return;var r=document.documentElement;var set=function(k,v){if(typeof v==="string"&&v)r.style.setProperty(k,v)};set("--pinkori-bg",p.bg);set("--pinkori-surface",p.card);set("--pinkori-card",p.cardTint||p.card);set("--pinkori-border",p.border);set("--pinkori-text",p.text);set("--pinkori-muted",p.textSecondary);set("--pinkori-accent",p.accent);document.body.dataset.pinkoriTheme=accountType==="unchecked"?"unchecked-blue":"synced"}function applyUnchecked(){accountType="unchecked";apply(uncheckedPalette)}function applyAccountTheme(t,p){if(t==="unchecked"){applyUnchecked();return}if(t==="discord"){accountType="discord";if(p)apply(p);return}if(!accountType&&p)apply(p)}function restore(){if(accountType==="unchecked"){applyUnchecked();return}try{var p=JSON.parse(localStorage.getItem("pinkoriDeviceThemePalette")||"null");if(p)apply(p)}catch(_){}}window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.source==="pinkori-theme-bridge"&&d.action==="apply-theme"){applyAccountTheme(d.accountType,d.palette);return}if(d.source==="pinkori-device-preferences"&&d.action==="theme"&&d.palette){if(accountType==="unchecked")applyUnchecked();else apply(d.palette)}if(d.source==="pinkori-theme-bridge"&&d.action==="account-type")applyAccountTheme(d.accountType,d.palette)});window.addEventListener("storage",e=>{if(e.key==="pinkoriDeviceThemePalette")restore()});restore();if(parent!==window)parent.postMessage({source:"pinkori-avatar",action:"theme-ready"},"*")})();
 </script>
 </body>
 </html>
