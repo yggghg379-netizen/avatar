@@ -764,6 +764,36 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
 .mode-btn.active,.cat-tab.active,.marketplace-subtab.active,.cat-tab:hover,.marketplace-subtab:hover{color:var(--pinkori-text)!important;}
 .cat-tab.active::after,.marketplace-subtab.active::after{background:var(--pinkori-accent)!important;}
 .search-input{background:var(--pinkori-surface)!important;color:var(--pinkori-text)!important;}
+
+/* Complete Device Preferences palette mapping */
+:root{
+  --pinkori-header:var(--pinkori-bg);
+  --pinkori-nav:var(--pinkori-bg);
+  --pinkori-dropdown:var(--pinkori-surface);
+  --pinkori-pill:var(--pinkori-surface);
+  --pinkori-border-strong:var(--pinkori-border);
+}
+.left-panel,.top-header,.category-bar,.marketplace-subtabs,.customize-subpanel,.catalog-scroll,.section-header{
+  background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;
+}
+.right-panel,.viewport-wrap{background:var(--pinkori-bg)!important;}
+.mode-switch,.search-input,.subcat-box,.subcat-pill-select,.body-parts-modal,.item-card,.item-thumb,.marketplace-bottom-bar,.tool-pill,.pc-avatar-settings{
+  background:var(--pinkori-card)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;
+}
+.more-options-btn,.buy-primary-btn.manage-state,.radio-circle,.modal-close-btn{
+  background:var(--pinkori-surface)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;
+}
+.mode-btn,.cat-tab,.marketplace-subtab,.filter-btn,.subcat-label,.subcat-prefix-text,.item-name,.item-creator,.modal-title,.radio-option,.items-count,.item-price{
+  color:var(--pinkori-muted)!important;
+}
+.mode-btn.active,.cat-tab.active,.marketplace-subtab.active,.cat-tab:hover,.marketplace-subtab:hover,.section-title{
+  color:var(--pinkori-text)!important;
+}
+.cat-tab.active::after,.marketplace-subtab.active::after,.modal-apply-btn,.buy-primary-btn:not(.manage-state){
+  background:var(--pinkori-accent)!important;
+}
+.search-input{background:var(--pinkori-surface)!important;color:var(--pinkori-text)!important;}
+
 </style>
 
   <!-- Three.js + FBXLoader -->
@@ -1656,7 +1686,7 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
   "use strict";
   var uncheckedPalette={bg:"#0b1220",card:"#101b36",cardTint:"#142344",border:"#263d70",text:"#f8fbff",textSecondary:"#a9bce5",accent:"#3b82f6"};
   var accountType=new URLSearchParams(window.location.search).get("accountType")==="unchecked"?"unchecked":(new URLSearchParams(window.location.search).get("accountType")==="discord"?"discord":"");
-  function apply(p){if(!p||typeof p!=="object")return;var r=document.documentElement;var set=function(k,x){if(typeof x==="string"&&x)r.style.setProperty(k,x);};set("--pinkori-bg",p.bg);set("--pinkori-surface",p.card);set("--pinkori-card",p.cardTint||p.card);set("--pinkori-border",p.border);set("--pinkori-text",p.text);set("--pinkori-muted",p.textSecondary);set("--pinkori-accent",p.accent);document.body.dataset.pinkoriTheme=accountType==="unchecked"?"unchecked-blue":"synced";}
+  function apply(p){if(!p||typeof p!=="object")return;var r=document.documentElement;var set=function(k,x){if(typeof x==="string"&&x)r.style.setProperty(k,x);};set("--pinkori-bg",p.bg);set("--pinkori-header",p.header||p.bg);set("--pinkori-nav",p.nav||p.bg);set("--pinkori-surface",p.dropdown||p.card);set("--pinkori-card",p.cardTint||p.card);set("--pinkori-border",p.border);set("--pinkori-border-strong",p.borderStrong||p.border);set("--pinkori-pill",p.pill||p.card);set("--pinkori-text",p.text);set("--pinkori-muted",p.textSecondary);set("--pinkori-accent",p.accent);document.body.dataset.pinkoriTheme=accountType==="unchecked"?"unchecked-blue":"synced";}
   function applyUnchecked(){accountType="unchecked";apply(uncheckedPalette);}
   function applyAccountTheme(type,palette){if(type==="unchecked"){applyUnchecked();return;}if(type==="discord"){accountType="discord";if(palette)apply(palette);return;}if(!accountType&&palette)apply(palette);}
   function restore(){if(accountType==="unchecked"){applyUnchecked();return;}try{var p=JSON.parse(localStorage.getItem("pinkoriDeviceThemePalette")||"null");if(p)apply(p);}catch(_){}}
