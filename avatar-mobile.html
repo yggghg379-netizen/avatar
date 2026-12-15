@@ -533,33 +533,82 @@
       color: #d1d4dc;
     }
 
-    /* Нижняя панель кнопок */
+    /* Нижняя панель Marketplace: Buy + дополнительные действия */
     .bottom-actions {
-      display: flex;
-      gap: 10px;
+      display: none;
+      align-items: center;
+      gap: 9px;
       padding: 10px 14px 16px;
       border-top: 1px solid #2b2d35;
       background-color: #191a1f;
       flex-shrink: 0;
+      position: relative;
     }
-
-    .action-btn {
+    .bottom-actions.visible { display: flex; }
+    .buy-primary-btn {
       flex: 1;
-      padding: 10px 12px;
-      border-radius: 12px;
+      min-width: 0;
+      min-height: 42px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid #3366ff;
+      background: #3366ff;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background-color: #262830;
-      color: #ffffff;
     }
-
-    .action-btn.primary {
-      background-color: #ffffff;
-      color: #191a1f;
-      border-color: #ffffff;
+    .buy-primary-btn.manage-state {
+      background: #262830;
+      border-color: #3a3d46;
+      color: #e4e6eb;
     }
+    .buy-primary-btn:disabled { opacity: .55; cursor: default; }
+    .buy-robux-icon { width: 17px; height: 17px; fill: currentColor; flex: 0 0 auto; }
+    .more-options-btn {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 9px;
+      border: 1px solid #353841;
+      background: #23252a;
+      color: #e4e6eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .more-options-btn.hidden { display: none; }
+    .more-options-menu {
+      display: none;
+      position: absolute;
+      right: 14px;
+      bottom: 62px;
+      min-width: 190px;
+      padding: 6px;
+      border: 1px solid #353841;
+      border-radius: 10px;
+      background: #23252a;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+      z-index: 35;
+    }
+    .more-options-menu.open { display: block; }
+    .more-options-item {
+      width: 100%;
+      padding: 11px 12px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #e4e6eb;
+      text-align: left;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .more-options-item:active { background: #343740; }
 
     /* Модальное окно Show Body Parts */
     .modal-backdrop {
@@ -718,8 +767,18 @@
       </div>
 
       <div class="bottom-actions" id="bottomActions">
-        <button class="action-btn" id="leftActionBtn" onclick="openPartsModal()">Show Body Parts</button>
-        <button class="action-btn primary" id="rightActionBtn" onclick="handlePrimaryAction()">Apply</button>
+        <button class="buy-primary-btn" id="buyPrimaryBtn" onclick="handlePrimaryAction()">
+          <svg class="buy-robux-icon" id="buyRobuxIcon" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/></svg>
+          <span id="buyBtnText">0</span>
+        </button>
+        <button class="more-options-btn" id="moreOptionsBtn" title="More" aria-label="More options" onclick="toggleMoreOptions()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="15.5" cy="12" r="1" fill="currentColor"/></svg>
+        </button>
+        <div class="more-options-menu" id="moreOptionsMenu">
+          <button class="more-options-item" id="favoriteOption" onclick="toggleFavorite()">Add to Favorites</button>
+          <button class="more-options-item" onclick="shareSelectedItem()">Copy Item ID</button>
+          <button class="more-options-item" onclick="reportSelectedItem()">Report Item</button>
+        </div>
       </div>
     </div>
 
@@ -876,11 +935,40 @@
     }
     const robuxSvg = `<svg class="robux-mini" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/></svg>`;
     function renderItems(){const grid=document.getElementById('itemsGrid');const items=filteredItems();grid.innerHTML='';items.forEach((item,index)=>{const card=document.createElement('div');card.className='item-card'+(selectedCardIndex===item.id?' selected':'');card.innerHTML='<div class="item-thumb"><div class="thumb-spinner"></div></div><div class="item-title"></div><div class="item-creator"></div>'+(currentMode==='Marketplace'?'<div class="item-price">'+robuxSvg+'<span>0</span></div>':'');card.querySelector('.item-title').textContent=item.name;card.querySelector('.item-creator').textContent=item.creator;card.onclick=()=>{selectedCardIndex=selectedCardIndex===item.id?null:item.id;renderItems();updateActions();};grid.appendChild(card);});document.getElementById('mobileItemsCount').textContent=items.length+' items';document.getElementById('sectionTitle').textContent=currentCategory;updateActions();}
-    function updateActions(){document.getElementById('leftActionBtn').textContent='Show Body Parts';const item=(catalogData[currentCategory]||[]).find(x=>x.id===selectedCardIndex);document.getElementById('rightActionBtn').textContent=currentMode==='Marketplace'&&item&&!item.owned?'Get ('+item.price+')':(item?'Apply':'Apply');}
+    const favoriteItems=new Set();
+    function selectedMarketplaceItem(){return (catalogData[currentCategory]||[]).find(x=>x.id===selectedCardIndex)||null;}
+    function updateActions(){
+      const bar=document.getElementById('bottomActions'),buy=document.getElementById('buyPrimaryBtn'),icon=document.getElementById('buyRobuxIcon'),label=document.getElementById('buyBtnText'),more=document.getElementById('moreOptionsBtn'),menu=document.getElementById('moreOptionsMenu');
+      const item=selectedMarketplaceItem();
+      const show=currentMode==='Marketplace'&&!!item;
+      bar.classList.toggle('visible',show);
+      menu.classList.remove('open');
+      if(!show)return;
+      if(item.owned){
+        buy.classList.add('manage-state');icon.style.display='none';label.textContent='Manage in Customize';more.classList.add('hidden');
+      }else{
+        buy.classList.remove('manage-state');icon.style.display='block';label.textContent=String(item.price??0);more.classList.remove('hidden');
+      }
+      const fav=document.getElementById('favoriteOption');
+      fav.textContent=favoriteItems.has(item.id)?'Remove from Favorites':'Add to Favorites';
+    }
+    function toggleMoreOptions(){const item=selectedMarketplaceItem();if(!item||item.owned)return;document.getElementById('moreOptionsMenu').classList.toggle('open');}
+    function toggleFavorite(){const item=selectedMarketplaceItem();if(!item)return;if(favoriteItems.has(item.id))favoriteItems.delete(item.id);else favoriteItems.add(item.id);updateActions();}
+    function shareSelectedItem(){const item=selectedMarketplaceItem();if(!item)return;const value=item.id;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(value).catch(()=>{});document.getElementById('moreOptionsMenu').classList.remove('open');}
+    function reportSelectedItem(){const item=selectedMarketplaceItem();if(!item)return;document.getElementById('moreOptionsMenu').classList.remove('open');}
     function switchTopTab(el){document.querySelectorAll('.seg-tab').forEach(x=>{x.classList.toggle('active',x===el);x.setAttribute('aria-selected',x===el?'true':'false');});currentMode=el.dataset.mode;selectedCardIndex=null;currentSubcategory=currentCategory==='Avatars'?'Purchased':'Full Body';updateSegIndicator(el);renderSubtabs();renderItems();}
     function switchCatTab(el,title){document.querySelectorAll('.cat-tab').forEach(x=>x.classList.toggle('active',x===el));currentCategory=title;selectedCardIndex=null;currentSubcategory=({Avatars:'Purchased',Backgrounds:'All Scenes',Body:'Full Body',Clothing:'Tops',Accessories:'Head',Animations:'Idle'})[title];currentMarketplaceSubcategory='';renderSubtabs();renderItems();}
     function switchSubTab(el){document.querySelectorAll('.sub-tab').forEach(x=>x.classList.toggle('active',x===el));}
-    function handlePrimaryAction(){const item=(catalogData[currentCategory]||[]).find(x=>x.id===selectedCardIndex);if(!item)return;if(currentMode==='Marketplace'&&!item.owned){document.getElementById('rightActionBtn').textContent='Not Available';return;}if(item.bgHex!==undefined)window.dispatchEvent(new CustomEvent('avatar-mobile-background',{detail:item.bgHex}));if(item.modelPath)window.dispatchEvent(new CustomEvent('avatar-mobile-model',{detail:item.modelPath}));equippedSet.add(item.id);renderItems();}
+    function handlePrimaryAction(){
+      const item=selectedMarketplaceItem();if(!item)return;
+      if(currentMode==='Marketplace'){
+        if(!item.owned){item.owned=true;equippedSet.add(item.id);updateActions();renderItems();return;}
+        currentMode='Customize';const tab=document.querySelector('.seg-tab[data-mode="Customize"]');if(tab)switchTopTab(tab);return;
+      }
+      if(item.bgHex!==undefined)window.dispatchEvent(new CustomEvent('avatar-mobile-background',{detail:item.bgHex}));
+      if(item.modelPath)window.dispatchEvent(new CustomEvent('avatar-mobile-model',{detail:item.modelPath}));
+      equippedSet.add(item.id);renderItems();
+    }
     function openPartsModal(){document.getElementById('partsModal').classList.add('open');}
     function closePartsModal(){document.getElementById('partsModal').classList.remove('open');}
     function selectBodyPart(el){document.querySelectorAll('.part-btn').forEach(x=>x.classList.toggle('active',x===el));selectedBodyPartOption=el.textContent.trim();}
@@ -888,7 +976,7 @@
     document.getElementById('mobileSearchField').addEventListener('input',e=>{searchQuery=e.target.value.trim().toLowerCase();renderItems();});
     window.addEventListener('DOMContentLoaded',()=>{updateSegIndicator(document.querySelector('.seg-tab.active'));renderSubtabs();renderItems();});
     window.addEventListener('resize',()=>updateSegIndicator(document.querySelector('.seg-tab.active')));
-    window.switchTopTab=switchTopTab;window.switchCatTab=switchCatTab;window.switchSubTab=switchSubTab;window.handlePrimaryAction=handlePrimaryAction;window.openPartsModal=openPartsModal;window.closePartsModal=closePartsModal;window.selectBodyPart=selectBodyPart;
+    window.switchTopTab=switchTopTab;window.switchCatTab=switchCatTab;window.switchSubTab=switchSubTab;window.handlePrimaryAction=handlePrimaryAction;window.toggleMoreOptions=toggleMoreOptions;window.toggleFavorite=toggleFavorite;window.shareSelectedItem=shareSelectedItem;window.reportSelectedItem=reportSelectedItem;window.openPartsModal=openPartsModal;window.closePartsModal=closePartsModal;window.selectBodyPart=selectBodyPart;
   </script>
   <script type="module">
     import * as THREE from 'three';
