@@ -34,6 +34,21 @@
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
     }
 
+    /* Avatar is a standalone experience: hide any global PINKORI navigation */
+    .app-container ~ nav,
+    .app-container ~ .bottom-nav,
+    .app-container ~ .side-nav,
+    .app-container ~ .sidebar,
+    body > nav,
+    body > .bottom-nav,
+    body > .side-nav,
+    body > .sidebar,
+    #bottomNav,
+    #sideNav,
+    #globalNavigation {
+      display: none !important;
+    }
+
     /* Верхняя сцена (бесконечная загрузка avatar.fbx) */
     .viewport-area {
       position: relative;
