@@ -180,25 +180,6 @@
       cursor: pointer;
     }
 
-    /* Баланс справа */
-    .balance-pill {
-      position: absolute;
-      top: 64px;
-      right: 16px;
-      z-index: 10;
-      background-color: rgba(24, 25, 30, 0.78);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 20px;
-      padding: 6px 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 600;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
     /* Undo / Redo внизу слева сцены */
     .history-pill {
       position: absolute;
@@ -608,15 +589,6 @@
         </button>
       </div>
 
-      <!-- Баланс -->
-      <div class="balance-pill">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <polygon points="12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-          <rect x="9.5" y="9.5" width="5" height="5" fill="#ffffff"/>
-        </svg>
-        <span>0</span>
-      </div>
-
       <!-- Undo / Redo -->
       <div class="history-pill">
         <button class="history-btn" aria-label="Undo">
@@ -778,7 +750,7 @@
       if(searchQuery)arr=arr.filter(x=>(x.name+' '+x.creator+' '+x.id).toLowerCase().includes(searchQuery));return arr;}
     function renderSubtabs(){const bar=document.getElementById('subTabsBar');let opts=[];if(currentMode==='Customize'){opts=({Avatars:['Purchased','Creations'],Backgrounds:['All Scenes'],Body:['Full Body','Hair','Head','Build','Skin'],Clothing:['Tops','Bottoms','Outerwear'],Accessories:['Head','Face','Back'],Animations:['Idle','Walk']})[currentCategory]||[];}else{opts=({Body:['Heads','Faces','Torsos','Arms','Legs','Skin'],Clothing:['Shirts','T-Shirts','Sweaters','Jackets','Pants','Shorts'],Accessories:['Head','Face','Neck','Shoulder','Front','Back','Waist']})[currentCategory]||[];}
       bar.innerHTML='';if(!opts.length){bar.style.display='none';return;}bar.style.display='flex';if(!opts.includes(currentSubcategory))currentSubcategory=opts[0];if(currentMode==='Marketplace'&&!opts.includes(currentMarketplaceSubcategory))currentMarketplaceSubcategory=opts[0];opts.forEach(label=>{const b=document.createElement('button');b.className='sub-tab'+((currentMode==='Customize'?currentSubcategory:currentMarketplaceSubcategory)===label?' active':'');b.textContent=label;b.onclick=()=>{if(currentMode==='Customize')currentSubcategory=label;else currentMarketplaceSubcategory=label;renderSubtabs();renderItems();};bar.appendChild(b);});}
-    const robuxSvg = '<svg class="robux-mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/></svg>';
+    const robuxSvg = `<svg class="robux-mini" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/></svg>`;
     function renderItems(){const grid=document.getElementById('itemsGrid');const items=filteredItems();grid.innerHTML='';items.forEach((item,index)=>{const card=document.createElement('div');card.className='item-card'+(selectedCardIndex===item.id?' selected':'');card.innerHTML='<div class="item-thumb"><div class="thumb-spinner"></div></div><div class="item-title"></div><div class="item-creator"></div>'+(currentMode==='Marketplace'?'<div class="item-price">'+robuxSvg+'<span>0</span></div>':'');card.querySelector('.item-title').textContent=item.name;card.querySelector('.item-creator').textContent=item.creator;card.onclick=()=>{selectedCardIndex=selectedCardIndex===item.id?null:item.id;renderItems();updateActions();};grid.appendChild(card);});document.getElementById('mobileItemsCount').textContent=items.length+' items';document.getElementById('sectionTitle').textContent=currentCategory;updateActions();}
     function updateActions(){document.getElementById('leftActionBtn').textContent='Show Body Parts';const item=(catalogData[currentCategory]||[]).find(x=>x.id===selectedCardIndex);document.getElementById('rightActionBtn').textContent=currentMode==='Marketplace'&&item&&!item.owned?'Get ('+item.price+')':(item?'Apply':'Apply');}
     function switchTopTab(el){document.querySelectorAll('.seg-tab').forEach(x=>{x.classList.toggle('active',x===el);x.setAttribute('aria-selected',x===el?'true':'false');});currentMode=el.dataset.mode;selectedCardIndex=null;currentSubcategory=currentCategory==='Avatars'?'Purchased':'Full Body';updateSegIndicator(el);renderSubtabs();renderItems();}
