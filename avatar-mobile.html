@@ -13,6 +13,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
     body {
       background-color: #121215;
       color: #ffffff;
@@ -238,6 +239,8 @@
     }
 
     /* Управляемое нижнее меню (шторка) */
+    .bottom-sheet { transition: transform .24s ease; }
+    .bottom-sheet.menu-hidden { transform: translateX(-105%); }
     .bottom-sheet {
       position: relative;
       z-index: 20;
@@ -417,7 +420,8 @@
       margin-bottom: 3px;
     }
 
-    .item-price {
+    .item-price { display: none !important; }
+    .item-price-original {
       display: flex;
       align-items: center;
       gap: 4px;
@@ -752,7 +756,7 @@
     const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,1.35,3.6);
     const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
     scene.add(new THREE.HemisphereLight(0xffffff,0x555566,2));const key=new THREE.DirectionalLight(0xffffff,2);key.position.set(3,5,4);scene.add(key);
-    const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,1.05,0);controls.enablePan=false;controls.minDistance=1.6;controls.maxDistance=7;
+    const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.enableZoom=false;canvas.style.touchAction='none';canvas.addEventListener('wheel',e=>e.preventDefault(),{passive:false});controls.target.set(0,1.05,0);controls.enablePan=false;controls.minDistance=1.6;controls.maxDistance=7;
     const group=new THREE.Group();scene.add(group);const fbxLoader=new FBXLoader();let idle=true;
     function loadModel(path){loader.classList.remove('hidden');fbxLoader.load(path,obj=>{while(group.children.length)group.remove(group.children[0]);const box=new THREE.Box3().setFromObject(obj),center=box.getCenter(new THREE.Vector3());obj.position.x-=center.x;obj.position.z-=center.z;obj.position.y-=box.min.y;obj.traverse(o=>{if(o.isMesh&&o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(mat=>{if(mat.map)mat.map.colorSpace=THREE.SRGBColorSpace;});}});group.add(obj);loader.classList.add('hidden');},undefined,()=>loader.classList.remove('hidden'));}
     loadModel('./avatar.fbx');
@@ -766,6 +770,19 @@
   </script>
 <script id="pinkori-avatar-theme-sync">
 (function(){'use strict';var uncheckedPalette={bg:"#0b1220",card:"#101b36",cardTint:"#142344",border:"#263d70",text:"#f8fbff",textSecondary:"#a9bce5",accent:"#3b82f6"};var q=new URLSearchParams(location.search),accountType=q.get("accountType")==="unchecked"?"unchecked":q.get("accountType")==="discord"?"discord":"";function apply(p){if(!p||typeof p!=="object")return;var r=document.documentElement;var set=function(k,v){if(typeof v==="string"&&v)r.style.setProperty(k,v)};set("--pinkori-bg",p.bg);set("--pinkori-surface",p.card);set("--pinkori-card",p.cardTint||p.card);set("--pinkori-border",p.border);set("--pinkori-text",p.text);set("--pinkori-muted",p.textSecondary);set("--pinkori-accent",p.accent);document.body.dataset.pinkoriTheme=accountType==="unchecked"?"unchecked-blue":"synced"}function applyUnchecked(){accountType="unchecked";apply(uncheckedPalette)}function applyAccountTheme(t,p){if(t==="unchecked"){applyUnchecked();return}if(t==="discord"){accountType="discord";if(p)apply(p);return}if(!accountType&&p)apply(p)}function restore(){if(accountType==="unchecked"){applyUnchecked();return}try{var p=JSON.parse(localStorage.getItem("pinkoriDeviceThemePalette")||"null");if(p)apply(p)}catch(_){}}window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.source==="pinkori-theme-bridge"&&d.action==="apply-theme"){applyAccountTheme(d.accountType,d.palette);return}if(d.source==="pinkori-device-preferences"&&d.action==="theme"&&d.palette){if(accountType==="unchecked")applyUnchecked();else apply(d.palette)}if(d.source==="pinkori-theme-bridge"&&d.action==="account-type")applyAccountTheme(d.accountType,d.palette)});window.addEventListener("storage",e=>{if(e.key==="pinkoriDeviceThemePalette")restore()});restore();if(parent!==window)parent.postMessage({source:"pinkori-avatar",action:"theme-ready"},"*")})();
+</script>
+
+<script id="pinkori-avatar-gesture-lock">
+(() => {
+  const sheet=document.getElementById('bottomSheet'), scene=document.querySelector('.viewport-area');
+  let sx=0,sy=0;
+  const start=e=>{if(!e.touches.length)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;};
+  const end=e=>{if(!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
+    if(dx<0 && (e.target.closest('#bottomSheet')||sy>window.innerHeight*.55))sheet.classList.add('menu-hidden');
+    else if(dx>0 && (sx<32||sheet.classList.contains('menu-hidden')))sheet.classList.remove('menu-hidden');
+  };
+  document.addEventListener('touchstart',start,{passive:true});document.addEventListener('touchend',end,{passive:true});
+})();
 </script>
 </body>
 </html>
