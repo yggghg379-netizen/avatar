@@ -48,10 +48,14 @@
     }
 
     .fbx-loader-box {
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 5;
+      pointer-events: none;
+      background: rgba(35, 37, 44, 0.28);
     }
 
     .spinner-svg {
@@ -514,6 +518,12 @@
     <!-- Верхняя сцена с бесконечной загрузкой avatar.fbx -->
     <div class="viewport-area">
       <canvas id="avatarMobileCanvas" aria-label="3D avatar preview"></canvas>
+      <div class="fbx-loader-box" id="fbxLoader" role="status" aria-label="Loading avatar">
+        <svg class="spinner-svg" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="4"/>
+          <path d="M20 4a16 16 0 0 1 16 16" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
 
       <!-- Верхняя панель -->
       <div class="top-bar">
