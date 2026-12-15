@@ -388,13 +388,37 @@
     }
 
     .item-thumb {
+      width: 100%;
       aspect-ratio: 1 / 1;
-      background-color: #2b2d35;
+      background-color: #242629;
       border-radius: 10px;
-      margin-bottom: 6px;
+      position: relative;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      margin-bottom: 6px;
+      border: 2px solid transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .item-card:hover .item-thumb {
+      background-color: #2c2f34;
+    }
+    .item-card.selected .item-thumb {
+      border-color: #ffffff;
+    }
+    .item-thumb::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.06) 50%, transparent 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite linear;
+      pointer-events: none;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
     .item-title {
