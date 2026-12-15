@@ -936,7 +936,7 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
-    function returnFromAvatar(){if(window.parent!==window){window.parent.postMessage({type:"pinkori-avatar-close"},"https://pinkori.vercel.app");}else{window.location.href="https://pinkori.vercel.app/#home";}}
+    function returnFromAvatar(){if(window.parent!==window){window.parent.postMessage({type:"pinkori-avatar-close"},"*");}else{window.location.href="https://pinkori.vercel.app/#home";}}
     document.getElementById('pc-back-button')?.addEventListener('click',returnFromAvatar);
 
     const robuxSvg = `<svg class="robux-mini" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/></svg>`;
