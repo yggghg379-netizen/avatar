@@ -306,6 +306,24 @@
       padding: 12px 14px 4px;
       flex-shrink: 0;
     }
+    /* Горизонтальная прокрутка подкатегорий Marketplace */
+    #subTabsBar.marketplace-sub-tabs {
+      width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x;
+      scrollbar-width: none;
+    }
+    #subTabsBar.marketplace-sub-tabs::-webkit-scrollbar { display: none; }
+    #subTabsBar.marketplace-sub-tabs .sub-tab {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
 
     .sub-tab {
       background-color: #262830;
@@ -839,7 +857,7 @@
         bar.style.display='flex';
         return;
       }
-      bar.className='sub-tabs';
+      bar.className='sub-tabs'+(currentMode==='Marketplace'?' marketplace-sub-tabs':'');
       let opts=[];
       if(currentMode==='Customize'){opts=({Avatars:['Purchased','Creations'],Backgrounds:['All Scenes'],Body:['Full Body','Hair','Head','Build','Skin'],Clothing:['Tops','Bottoms','Outerwear'],Accessories:['Head','Face','Back'],Animations:['Idle','Walk']})[currentCategory]||[];}
       else{opts=({Body:['Heads','Faces','Torsos','Arms','Legs','Skin'],Clothing:['Shirts','T-Shirts','Sweaters','Jackets','Pants','Shorts'],Accessories:['Head','Face','Neck','Shoulder','Front','Back','Waist']})[currentCategory]||[];}
