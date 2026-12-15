@@ -164,18 +164,7 @@
       gap: 10px;
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
-
-    .mini-avatar-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background-color: #2f323b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .pill-tool-btn {
+.pill-tool-btn {
       width: 34px;
       height: 34px;
       border: none;
@@ -189,6 +178,7 @@
 
     /* Баланс справа */
     .balance-pill {
+      display: none !important;
       position: absolute;
       top: 64px;
       right: 16px;
@@ -523,7 +513,7 @@
   <div class="app-container" id="appContainer" data-model="avatar.fbx">
     <!-- Верхняя сцена с бесконечной загрузкой avatar.fbx -->
     <div class="viewport-area">
-      <canvas id="avatarMobileCanvas" aria-label="3D avatar preview"></canvas><div class="fbx-loader-box" id="fbxLoader"><svg class="spinner-svg" width="46" height="46" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="4.5"/><path d="M25 5 A20 20 0 0 1 45 25" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/></svg></div>
+      <canvas id="avatarMobileCanvas" aria-label="3D avatar preview"></canvas>
 
       <!-- Верхняя панель -->
       <div class="top-bar">
