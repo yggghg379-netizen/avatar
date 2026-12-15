@@ -689,7 +689,25 @@
     .search-field{display:none;position:absolute;right:12px;top:58px;z-index:15;width:min(70%,260px);padding:9px 12px;border-radius:18px;border:1px solid #454852;background:#202229;color:#fff;font-size:14px;outline:none;}
     .search-field.open{display:block;}
     .sub-tab{white-space:nowrap;}
-  </style>
+  
+/* Complete Device Preferences palette mapping */
+:root{
+  --pinkori-bg:#111214;--pinkori-header:var(--pinkori-bg);--pinkori-nav:var(--pinkori-bg);
+  --pinkori-surface:#18191c;--pinkori-card:#1c1e22;--pinkori-border:#282a2f;
+  --pinkori-border-strong:var(--pinkori-border);--pinkori-pill:var(--pinkori-surface);
+  --pinkori-text:#fff;--pinkori-muted:#9aa0a6;--pinkori-accent:#3366ff;
+}
+body,.app-container{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;}
+.top-bar,.category-bar,.catalog-scroll,.section-header{background:var(--pinkori-header)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
+.viewport-area{background:var(--pinkori-bg)!important;}
+.bottom-sheet,.sub-tabs,.bottom-actions,.modal-card,.more-options-menu{background:var(--pinkori-card)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
+.segmented-control,.search-field,.left-floating-pill,.history-pill,.item-card,.item-thumb,.body-subcategory-box,.action-btn:not(.primary),.part-btn{background:var(--pinkori-surface)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
+.buy-primary-btn,.action-btn.primary{background:var(--pinkori-accent)!important;color:#fff!important;}
+.seg-tab,.cat-tab,.sub-tab,.item-title,.item-creator,.items-count,.item-price,.modal-title{color:var(--pinkori-muted)!important;}
+.seg-tab.active,.cat-tab.active,.sub-tab.active,.section-title{color:var(--pinkori-text)!important;}
+.seg-indicator{background:var(--pinkori-accent)!important;}
+
+</style>
 </head>
 <body>
 
@@ -1022,7 +1040,7 @@
     document.getElementById('rightActionBtn').addEventListener('dblclick',()=>{idle=!idle;});
   </script>
 <script id="pinkori-avatar-theme-sync">
-(function(){'use strict';var uncheckedPalette={bg:"#0b1220",card:"#101b36",cardTint:"#142344",border:"#263d70",text:"#f8fbff",textSecondary:"#a9bce5",accent:"#3b82f6"};var q=new URLSearchParams(location.search),accountType=q.get("accountType")==="unchecked"?"unchecked":q.get("accountType")==="discord"?"discord":"";function apply(p){if(!p||typeof p!=="object")return;var r=document.documentElement;var set=function(k,v){if(typeof v==="string"&&v)r.style.setProperty(k,v)};set("--pinkori-bg",p.bg);set("--pinkori-surface",p.card);set("--pinkori-card",p.cardTint||p.card);set("--pinkori-border",p.border);set("--pinkori-text",p.text);set("--pinkori-muted",p.textSecondary);set("--pinkori-accent",p.accent);document.body.dataset.pinkoriTheme=accountType==="unchecked"?"unchecked-blue":"synced"}function applyUnchecked(){accountType="unchecked";apply(uncheckedPalette)}function applyAccountTheme(t,p){if(t==="unchecked"){applyUnchecked();return}if(t==="discord"){accountType="discord";if(p)apply(p);return}if(!accountType&&p)apply(p)}function restore(){if(accountType==="unchecked"){applyUnchecked();return}try{var p=JSON.parse(localStorage.getItem("pinkoriDeviceThemePalette")||"null");if(p)apply(p)}catch(_){}}window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.source==="pinkori-theme-bridge"&&d.action==="apply-theme"){applyAccountTheme(d.accountType,d.palette);return}if(d.source==="pinkori-device-preferences"&&d.action==="theme"&&d.palette){if(accountType==="unchecked")applyUnchecked();else apply(d.palette)}if(d.source==="pinkori-theme-bridge"&&d.action==="account-type")applyAccountTheme(d.accountType,d.palette)});window.addEventListener("storage",e=>{if(e.key==="pinkoriDeviceThemePalette")restore()});restore();if(parent!==window)parent.postMessage({source:"pinkori-avatar",action:"theme-ready"},"*")})();
+(function(){'use strict';var uncheckedPalette={bg:"#0b1220",card:"#101b36",cardTint:"#142344",border:"#263d70",text:"#f8fbff",textSecondary:"#a9bce5",accent:"#3b82f6"};var q=new URLSearchParams(location.search),accountType=q.get("accountType")==="unchecked"?"unchecked":q.get("accountType")==="discord"?"discord":"";function apply(p){if(!p||typeof p!=="object")return;var r=document.documentElement;var set=function(k,v){if(typeof v==="string"&&v)r.style.setProperty(k,v)};set("--pinkori-bg",p.bg);set("--pinkori-header",p.header||p.bg);set("--pinkori-nav",p.nav||p.bg);set("--pinkori-surface",p.dropdown||p.card);set("--pinkori-card",p.cardTint||p.card);set("--pinkori-border",p.border);set("--pinkori-border-strong",p.borderStrong||p.border);set("--pinkori-pill",p.pill||p.card);set("--pinkori-text",p.text);set("--pinkori-muted",p.textSecondary);set("--pinkori-accent",p.accent);document.body.dataset.pinkoriTheme=accountType==="unchecked"?"unchecked-blue":"synced"}function applyUnchecked(){accountType="unchecked";apply(uncheckedPalette)}function applyAccountTheme(t,p){if(t==="unchecked"){applyUnchecked();return}if(t==="discord"){accountType="discord";if(p)apply(p);return}if(!accountType&&p)apply(p)}function restore(){if(accountType==="unchecked"){applyUnchecked();return}try{var p=JSON.parse(localStorage.getItem("pinkoriDeviceThemePalette")||"null");if(p)apply(p)}catch(_){}}window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.source==="pinkori-theme-bridge"&&d.action==="apply-theme"){applyAccountTheme(d.accountType,d.palette);return}if(d.source==="pinkori-device-preferences"&&d.action==="theme"&&d.palette){if(accountType==="unchecked")applyUnchecked();else apply(d.palette)}if(d.source==="pinkori-theme-bridge"&&d.action==="account-type")applyAccountTheme(d.accountType,d.palette)});window.addEventListener("storage",e=>{if(e.key==="pinkoriDeviceThemePalette")restore()});restore();if(parent!==window)parent.postMessage({source:"pinkori-avatar",action:"theme-ready"},"*")})();
 </script>
 
 <script id="pinkori-avatar-gesture-lock">
