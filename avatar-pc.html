@@ -729,7 +729,17 @@
       .right-panel { width: 100%; height: 45%; }
       .items-grid { grid-template-columns: repeat(3, 1fr); }
     }
-  </style>
+  
+/* PINKORI shared Device Preferences theme */
+:root{--pinkori-bg:#111214;--pinkori-surface:#18191c;--pinkori-card:#1c1e22;--pinkori-border:#282a2f;--pinkori-text:#fff;--pinkori-muted:#9aa0a6;--pinkori-accent:#3366ff;}
+body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;}
+.left-panel,.top-header,.category-bar,.marketplace-subtabs,.customize-subpanel,.catalog-scroll,.section-header{background-color:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
+.mode-switch,.search-input,.subcat-box,.subcat-pill-select,.body-parts-modal,.item-card,.item-thumb,.bottom-bar{background-color:var(--pinkori-card)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
+.mode-btn,.cat-tab,.marketplace-subtab,.filter-btn,.subcat-label,.subcat-prefix-text,.item-name,.item-creator,.modal-title,.radio-option{color:var(--pinkori-muted)!important;}
+.mode-btn.active,.cat-tab.active,.marketplace-subtab.active,.cat-tab:hover,.marketplace-subtab:hover{color:var(--pinkori-text)!important;}
+.cat-tab.active::after,.marketplace-subtab.active::after{background:var(--pinkori-accent)!important;}
+.search-input{background:var(--pinkori-surface)!important;color:var(--pinkori-text)!important;}
+</style>
 
   <!-- Three.js + FBXLoader -->
   <script type="importmap">
@@ -1593,5 +1603,16 @@
     renderCatalog();
     animate();
   </script>
+
+<script id="pinkori-avatar-theme-sync">
+(function(){
+  "use strict";
+  function apply(p){if(!p||typeof p!=="object")return;var r=document.documentElement;var set=function(k,x){if(typeof x==="string"&&x)r.style.setProperty(k,x);};set("--pinkori-bg",p.bg);set("--pinkori-surface",p.card);set("--pinkori-card",p.cardTint||p.card);set("--pinkori-border",p.border);set("--pinkori-text",p.text);set("--pinkori-muted",p.textSecondary);set("--pinkori-accent",p.accent);document.body.dataset.pinkoriTheme="synced";}
+  function restore(){try{var p=JSON.parse(localStorage.getItem("pinkoriDeviceThemePalette")||"null");if(p)apply(p);}catch(_){}}
+  window.addEventListener("message",function(e){var d=e.data;if(d&&d.palette&&((d.source==="pinkori-theme-bridge"&&d.action==="apply-theme")||(d.source==="pinkori-device-preferences"&&d.action==="theme")))apply(d.palette);});
+  window.addEventListener("storage",function(e){if(e.key==="pinkoriDeviceThemePalette")restore();});restore();
+  if(window.parent!==window)window.parent.postMessage({source:"pinkori-avatar",action:"theme-ready"},"*");
+})();
+</script>
 </body>
 </html>
