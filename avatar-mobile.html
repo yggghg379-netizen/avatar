@@ -235,7 +235,7 @@
 
     /* Управляемое нижнее меню (шторка) */
     .bottom-sheet { transition: transform .24s ease; }
-    .bottom-sheet.menu-hidden { transform: translateX(-105%); }
+    .bottom-sheet.menu-hidden { transform: translateX(-105%); visibility:hidden; pointer-events:none; }
     .bottom-sheet {
       position: relative;
       z-index: 20;
@@ -699,7 +699,7 @@
 }
 body,.app-container{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;}
 .top-bar,.category-bar,.catalog-scroll,.section-header{background:var(--pinkori-header)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
-.viewport-area{background:var(--pinkori-bg)!important;}
+ .viewport-area{background:var(--pinkori-bg)!important;}
 .bottom-sheet,.sub-tabs,.bottom-actions,.modal-card,.more-options-menu{background:var(--pinkori-card)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
 .segmented-control,.search-field,.left-floating-pill,.history-pill,.item-card,.item-thumb,.body-subcategory-box,.action-btn:not(.primary),.part-btn{background:var(--pinkori-surface)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
 .buy-primary-btn,.action-btn.primary{background:var(--pinkori-accent)!important;color:#fff!important;}
@@ -708,7 +708,7 @@ body,.app-container{background:var(--pinkori-bg)!important;color:var(--pinkori-t
 .seg-indicator{background:var(--pinkori-accent)!important;}
 
 /* Device Preferences palette: preserve gradients and apply every surface */
-.fbx-loader-box{background:color-mix(in srgb,var(--pinkori-bg) 78%,transparent)!important;}
+ .fbx-loader-box{background:var(--pinkori-bg)!important;}
 .fbx-loader-box .spinner-svg circle{stroke:color-mix(in srgb,var(--pinkori-text) 22%,transparent)!important;}
 .fbx-loader-box .spinner-svg path{stroke:var(--pinkori-accent)!important;}
 
@@ -1045,7 +1045,7 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
     import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
     import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
     const canvas=document.getElementById('avatarMobileCanvas'),wrap=canvas.parentElement,loader=document.getElementById('fbxLoader');
-    const scene=new THREE.Scene();scene.background=new THREE.Color(0x23252c);
+    const scene=new THREE.Scene();scene.background=new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--pinkori-bg').trim()||'#23252c');
     const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,1.35,3.6);
     const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
     scene.add(new THREE.HemisphereLight(0xffffff,0x555566,2));const key=new THREE.DirectionalLight(0xffffff,2);key.position.set(3,5,4);scene.add(key);
@@ -1057,7 +1057,7 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
     window.addEventListener('avatar-mobile-background',e=>scene.background=new THREE.Color(e.detail));
     function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(w&&h){camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}}
     new ResizeObserver(resize).observe(wrap);resize();
-    const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);if(idle)group.position.y=Math.sin(clock.getElapsedTime()*2.2)*.015;controls.update();renderer.render(scene,camera);}animate();
+    let lastThemeBackground='';const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const themeBackground=getComputedStyle(document.documentElement).getPropertyValue('--pinkori-bg').trim();if(themeBackground&&themeBackground!==lastThemeBackground){try{scene.background.set(themeBackground);lastThemeBackground=themeBackground}catch(_){}}if(idle)group.position.y=Math.sin(clock.getElapsedTime()*2.2)*.015;controls.update();renderer.render(scene,camera);}animate();
     document.querySelector('.history-btn[aria-label="Undo"]').addEventListener('click',()=>{group.rotation.y=0;camera.position.set(0,1.35,3.6);controls.target.set(0,1.05,0);});
     document.getElementById('rightActionBtn').addEventListener('dblclick',()=>{idle=!idle;});
   </script>
@@ -1084,9 +1084,9 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
     if(dx<0)sheet.classList.add('menu-hidden');
     else sheet.classList.remove('menu-hidden');
   };
-  document.addEventListener('touchstart',start,{passive:true});
-  document.addEventListener('touchend',end,{passive:true});
-  document.addEventListener('touchcancel',()=>{startInScene=false;},{passive:true});
+  document.addEventListener('touchstart',start,{passive:true,capture:true});
+  document.addEventListener('touchend',end,{passive:true,capture:true});
+  document.addEventListener('touchcancel',()=>{startInScene=false;},{passive:true,capture:true});
 })();
 </script>
 </body>
