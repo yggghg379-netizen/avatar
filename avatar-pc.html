@@ -786,7 +786,7 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
 .left-panel,.top-header,.category-bar,.marketplace-subtabs,.customize-subpanel,.catalog-scroll,.section-header{
   background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;
 }
-.right-panel,.viewport-wrap{background:var(--pinkori-bg)!important;}
+ .right-panel,.viewport-wrap{background:var(--pinkori-bg)!important;}
 .mode-switch,.search-input,.subcat-box,.subcat-pill-select,.body-parts-modal,.item-card,.item-thumb,.marketplace-bottom-bar,.tool-pill,.pc-avatar-settings{
   background:var(--pinkori-card)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;
 }
@@ -805,7 +805,7 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
 .search-input{background:var(--pinkori-surface)!important;color:var(--pinkori-text)!important;}
 
 /* Device Preferences palette: preserve gradients and apply every surface */
-.loading-overlay{background:color-mix(in srgb,var(--pinkori-bg) 78%,transparent)!important;}
+ .loading-overlay{background:var(--pinkori-bg)!important;}
 .loading-overlay .spinner{border-color:color-mix(in srgb,var(--pinkori-text) 22%,transparent)!important;border-top-color:var(--pinkori-accent)!important;}
 
 body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;}
@@ -1580,7 +1580,7 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
     const loadingOverlay = document.getElementById('loading-overlay');
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x3d3e42);
+    scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--pinkori-bg').trim() || '#3d3e42');
 
     const camera = new THREE.PerspectiveCamera(
       40,
@@ -1703,8 +1703,11 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
     window.addEventListener('resize', resizeRenderer);
 
     const clock = new THREE.Clock();
+    let lastThemeBackground='';
     function animate() {
       requestAnimationFrame(animate);
+      const themeBackground=getComputedStyle(document.documentElement).getPropertyValue('--pinkori-bg').trim();
+      if(themeBackground && themeBackground!==lastThemeBackground){try{scene.background.set(themeBackground);lastThemeBackground=themeBackground;}catch(_){}}
       const t = clock.getElapsedTime();
       if (idleBob) {
         activeAvatarGroup.position.y = Math.sin(t * 2.2) * 0.015;
@@ -1735,14 +1738,14 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
   <script id="pinkori-avatar-gesture-lock">
   (() => {
     let sx=0, sy=0, active=false;
-    document.addEventListener('touchstart', e => { if(!e.touches.length)return; sx=e.touches[0].clientX; sy=e.touches[0].clientY; active=true; }, {passive:true});
+    document.addEventListener('touchstart', e => { if(!e.touches.length)return; sx=e.touches[0].clientX; sy=e.touches[0].clientY; active=true; }, {passive:true,capture:true});
     document.addEventListener('touchend', e => {
       if(!active || !e.changedTouches.length)return; active=false;
       const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
       if(Math.abs(dx)<65 || Math.abs(dx)<Math.abs(dy)*1.25)return;
       if(dx<0 && sx<window.innerWidth*.68) document.body.classList.add('avatar-menu-hidden');
       else if(dx>0 && (sx<32 || document.body.classList.contains('avatar-menu-hidden'))) document.body.classList.remove('avatar-menu-hidden');
-    }, {passive:true});
+    }, {passive:true,capture:true});
   })();
   </script>
 </body>
