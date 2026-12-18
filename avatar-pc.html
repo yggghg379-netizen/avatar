@@ -828,6 +828,24 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
   border-color:var(--pinkori-accent)!important;
   box-shadow:0 0 0 1px var(--pinkori-accent),0 0 12px color-mix(in srgb,var(--pinkori-accent) 38%,transparent)!important;
 }
+
+/* Desktop Marketplace purchase bar: keep it visible at the bottom of the preview panel. */
+#marketplace-bottom-bar.visible {
+  display: flex !important;
+  position: relative;
+  z-index: 20;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 60px;
+}
+#buy-primary-btn:not(.manage-state) {
+  background: #3366ff !important;
+  background-color: #3366ff !important;
+  border: 1px solid #3366ff !important;
+  color: #fff !important;
+  opacity: 1 !important;
+}
+
 </style>
 
   <!-- Three.js + FBXLoader -->
