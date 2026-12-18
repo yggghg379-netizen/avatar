@@ -958,6 +958,19 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
 
 /* The desktop Avatar page is embedded inside PINKORI; its Back control is not used there. */
 #pc-back-button,.avatar-back-button{display:none!important;visibility:hidden!important;pointer-events:none!important;}
+
+/* Keep Avatar's own Home / Charts navigation visible; it is not host-app navigation. */
+body > .pinkori-avatar-bottom-nav,
+.pinkori-avatar-bottom-nav {
+  display: flex !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 10000 !important;
+}
 </style>
 
   <!-- Three.js + FBXLoader -->
