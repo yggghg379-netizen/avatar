@@ -566,6 +566,23 @@
       position: relative;
     }
     .bottom-actions.visible { display: flex; }
+    /* Keep the Marketplace purchase action visible above the mobile sheet edge. */
+    #bottomActions.visible {
+      display: flex !important;
+      position: sticky;
+      bottom: 0;
+      z-index: 50;
+      flex: 0 0 auto;
+      width: 100%;
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    #buyPrimaryBtn:not(.manage-state) {
+      background: #3366ff !important;
+      background-color: #3366ff !important;
+      border: 1px solid #3366ff !important;
+      color: #fff !important;
+      opacity: 1;
+    }
     .buy-primary-btn {
       flex: 1;
       min-width: 0;
