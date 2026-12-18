@@ -739,8 +739,10 @@
 
     html, body { overscroll-behavior: none; }
 
-    /* PINKORI desktop bottom navigation */
+    /* Embedded Avatar uses the single navigation bar owned by the PINKORI host. */
     body { height: calc(100vh - 58px); }
+    body.pinkori-embedded-avatar { height: 100vh !important; }
+    body.pinkori-embedded-avatar .pinkori-avatar-bottom-nav { display:none !important; }
     .pinkori-avatar-bottom-nav{position:fixed;left:0;right:0;bottom:0;height:58px;z-index:10000;display:flex;align-items:center;justify-content:center;gap:52px;background:var(--pinkori-nav,#111214);border-top:1px solid var(--pinkori-border-strong,#282a2f);}
     .pinkori-avatar-bottom-nav button{height:100%;min-width:76px;padding:5px 12px;border:0;background:transparent;color:var(--pinkori-text-secondary,#9aa0a6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;}
     .pinkori-avatar-bottom-nav button:hover,.pinkori-avatar-bottom-nav button.active{color:var(--pinkori-text,#fff);}
@@ -1884,13 +1886,13 @@ html { color-scheme: dark; }
   "use strict";
   var uncheckedPalette={bg:"#0b1220",card:"#101b36",cardTint:"#142344",border:"#263d70",text:"#f8fbff",textSecondary:"#a9bce5",accent:"#3b82f6"};
   var accountType=new URLSearchParams(window.location.search).get("accountType")==="unchecked"?"unchecked":(new URLSearchParams(window.location.search).get("accountType")==="discord"?"discord":"");
-  function apply(p){if(!p||typeof p!=="object")return;var r=document.documentElement;var set=function(k,x){if(typeof x==="string"&&x)r.style.setProperty(k,x);};set("--pinkori-bg",p.bg);set("--pinkori-header",p.header||p.bg);set("--pinkori-nav",p.nav||p.bg);set("--pinkori-surface",p.dropdown||p.card);set("--pinkori-card",p.cardTint||p.card);set("--pinkori-border",p.border);set("--pinkori-border-strong",p.borderStrong||p.border);set("--pinkori-pill",p.pill||p.card);set("--pinkori-text",p.text);set("--pinkori-muted",p.textSecondary);set("--pinkori-accent",p.accent);document.body.classList.toggle("pinkori-new-year-theme",!!p.festive);document.body.dataset.pinkoriTheme=accountType==="unchecked"?"unchecked-blue":"synced";}
+  function apply(p){if(!p||typeof p!=="object")return;var r=document.documentElement;var set=function(k,x){if(typeof x==="string"&&x)r.style.setProperty(k,x);};var festive=!!p.festive;var bg=p.bg,card=p.cardTint||p.card,border=p.border,header=p.header||bg,nav=p.nav||bg;function isLight(hex){if(typeof hex!=="string"||!/^#[0-9a-f]{6}$/i.test(hex))return false;var v=[1,3,5].map(function(i){var c=parseInt(hex.slice(i,i+2),16)/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);});return .2126*v[0]+.7152*v[1]+.0722*v[2]>.72;}if(festive&&isLight(bg)){bg="#0b1220";card="#101b36";border="#263d70";header="#0d1730";nav="#0b1220";}set("--pinkori-bg",bg);set("--pinkori-header",header);set("--pinkori-nav",nav);set("--pinkori-surface",p.dropdown||card);set("--pinkori-card",card);set("--pinkori-border",border);set("--pinkori-border-strong",p.borderStrong||border);set("--pinkori-pill",p.pill||card);set("--pinkori-text",p.text||"#f8fbff");set("--pinkori-muted",p.textSecondary||"#a9bce5");set("--pinkori-accent",p.accent||"#3b82f6");document.body.classList.toggle("pinkori-new-year-theme",festive);document.body.dataset.pinkoriTheme=accountType==="unchecked"?"unchecked-blue":"synced";}
   function applyUnchecked(){accountType="unchecked";apply(uncheckedPalette);}
   function applyAccountTheme(type,palette){if(type==="unchecked"){accountType="unchecked";if(palette)apply(palette);else applyUnchecked();return;}if(type==="discord"){accountType="discord";if(palette)apply(palette);return;}if(!accountType&&palette)apply(palette);}
   function restore(){try{var p=JSON.parse(localStorage.getItem("pinkoriDeviceThemePalette")||"null");if(p)apply(p);else if(accountType==="unchecked")applyUnchecked();}catch(_){if(accountType==="unchecked")applyUnchecked();}}
   window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.source==="pinkori-theme-bridge"&&d.action==="apply-theme"){applyAccountTheme(d.accountType,d.palette);return;}if(d.source==="pinkori-device-preferences"&&d.action==="theme"&&d.palette){apply(d.palette);}if(d.source==="pinkori-theme-bridge"&&d.action==="account-type")applyAccountTheme(d.accountType,d.palette);});
   window.addEventListener("storage",function(e){if(e.key==="pinkoriDeviceThemePalette")restore();});restore();
-  if(window.parent!==window)window.parent.postMessage({source:"pinkori-avatar",action:"theme-ready"},"*");
+  if(window.parent!==window){document.body.classList.add("pinkori-embedded-avatar");window.parent.postMessage({source:"pinkori-avatar",action:"theme-ready"},"*");}
 })();
 </script>
 
