@@ -1217,7 +1217,7 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
     const modalRadioList = document.getElementById('modal-radio-list');
     const modalCloseBtn = document.getElementById('modal-close-btn');
     const modalApplyBtn = document.getElementById('modal-apply-btn');
-    document.getElementById('pc-avatar-settings')?.addEventListener('click', () => bodyPartsBackdrop.classList.add('open'));
+    document.getElementById('pc-avatar-settings')?.addEventListener('click', () => { window.top.location.href = 'https://pinkori-redactor-avatar.vercel.app/'; });
 
     const btnMarket = document.getElementById('btn-marketplace');
     const btnCustom = document.getElementById('btn-customize');
