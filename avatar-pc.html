@@ -846,6 +846,115 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
   opacity: 1 !important;
 }
 
+
+/* Ensure every Avatar desktop surface follows the active PINKORI Device Preferences theme. */
+.left-panel,
+.right-panel,
+.viewport-wrap,
+.top-header,
+.category-bar,
+.marketplace-subtabs,
+.customize-subpanel,
+.catalog-scroll,
+.section-header,
+.marketplace-bottom-bar,
+.pinkori-avatar-bottom-nav {
+  background-color: var(--pinkori-bg) !important;
+  color: var(--pinkori-text) !important;
+  border-color: var(--pinkori-border) !important;
+}
+.top-header { background-color: var(--pinkori-header, var(--pinkori-bg)) !important; }
+.marketplace-bottom-bar,
+.pinkori-avatar-bottom-nav { background-color: var(--pinkori-nav, var(--pinkori-bg)) !important; }
+.mode-switch,
+.search-input,
+.subcat-box,
+.subcat-pill-select,
+.body-parts-modal,
+.item-card,
+.item-thumb,
+.tool-pill,
+.pc-avatar-settings,
+.more-options-btn,
+.buy-primary-btn.manage-state {
+  background-color: var(--pinkori-card) !important;
+  color: var(--pinkori-text) !important;
+  border-color: var(--pinkori-border) !important;
+}
+.search-btn,
+.filter-btn,
+.tool-icon-btn,
+.modal-close-btn,
+.pinkori-avatar-bottom-nav button { color: var(--pinkori-muted) !important; }
+.search-btn:hover,
+.tool-icon-btn:hover,
+.tool-icon-btn.active,
+.pinkori-avatar-bottom-nav button:hover,
+.pinkori-avatar-bottom-nav button.active {
+  color: var(--pinkori-text) !important;
+  background-color: var(--pinkori-surface) !important;
+}
+.mode-btn,
+.cat-tab,
+.marketplace-subtab,
+.subcat-label,
+.subcat-prefix-text,
+.item-name,
+.item-creator,
+.modal-title,
+.radio-option,
+.items-count,
+.item-price,
+.section-title {
+  color: var(--pinkori-text) !important;
+}
+.mode-btn:not(.active),
+.cat-tab:not(.active),
+.marketplace-subtab:not(.active),
+.subcat-label,
+.item-creator,
+.items-count { color: var(--pinkori-muted) !important; }
+.mode-btn.active,
+.cat-tab.active,
+.marketplace-subtab.active {
+  color: var(--pinkori-text) !important;
+  background-color: var(--pinkori-surface) !important;
+}
+.cat-tab.active::after,
+.marketplace-subtab.active::after,
+.modal-apply-btn,
+.buy-primary-btn:not(.manage-state) {
+  background-color: var(--pinkori-accent) !important;
+}
+.avatar-back-button {
+  background: var(--pinkori-card) !important;
+  color: var(--pinkori-text) !important;
+  border-color: var(--pinkori-border) !important;
+}
+.avatar-back-button:hover,
+.subcat-card:hover .subcat-box,
+.subcat-card.active .subcat-box,
+.item-card:hover .item-thumb {
+  background-color: var(--pinkori-surface) !important;
+}
+.subcat-card.active .subcat-box,
+.item-card.equipped .item-thumb {
+  border-color: var(--pinkori-accent) !important;
+}
+.radio-circle { border-color: var(--pinkori-muted) !important; }
+.radio-option.selected .radio-circle {
+  background: var(--pinkori-accent) !important;
+  border-color: var(--pinkori-accent) !important;
+}
+.loading-overlay { background: color-mix(in srgb, var(--pinkori-bg) 72%, transparent) !important; }
+.loading-overlay .spinner {
+  border-color: color-mix(in srgb, var(--pinkori-text) 22%, transparent) !important;
+  border-top-color: var(--pinkori-accent) !important;
+}
+.item-thumb::before {
+  background: linear-gradient(110deg, transparent 25%, color-mix(in srgb, var(--pinkori-text) 7%, transparent) 50%, transparent 75%) !important;
+}
+
 </style>
 
   <!-- Three.js + FBXLoader -->
