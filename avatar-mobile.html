@@ -358,8 +358,9 @@
     }
 
     .sub-tab.active {
-      background-color: #ffffff;
-      color: #191a1f;
+      background-color: #262830;
+      color: #ffffff;
+      border-color: #3a3d46;
     }
 
     /* Карточки категорий Body, как в компьютерной версии */
@@ -776,6 +777,17 @@ html,body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!impor
 }
 input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
 
+
+/* Mobile Avatar: keep Marketplace active subcategories dark, not white. */
+#subTabsBar.marketplace-sub-tabs .sub-tab.active{
+  background-color:var(--pinkori-surface,#18191c)!important;
+  color:var(--pinkori-text,#fff)!important;
+  border-color:var(--pinkori-border,#282a2f)!important;
+}
+/* Customize > Body: the Hair category icon must be white. */
+.body-subcategory-card[aria-label="Hair"] .body-subcategory-box svg{
+  fill:#fff!important;
+}
 </style>
 </head>
 <body>
