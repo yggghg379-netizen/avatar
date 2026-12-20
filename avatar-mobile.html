@@ -851,6 +851,93 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
 .body-subcategory-card[aria-label="Hair"] .body-subcategory-box svg{
   fill:#fff!important;
 }
+
+/* Final theme binding for the actual mobile Customize controls */
+#appContainer,
+#bottomSheet,
+.bottom-sheet,
+.catalog-scroll,
+.category-bar,
+.section-header,
+.sub-tabs,
+.bottom-actions {
+  color: var(--pinkori-text) !important;
+}
+#appContainer .segmented-control,
+#appContainer .left-floating-pill,
+#appContainer .history-pill {
+  background: var(--pinkori-surface) !important;
+  border-color: var(--pinkori-border) !important;
+}
+#appContainer .seg-tab { color: var(--pinkori-muted) !important; }
+#appContainer .seg-tab.active {
+  background: var(--pinkori-accent) !important;
+  color: #fff !important;
+}
+#appContainer .cat-tab { color: var(--pinkori-muted) !important; }
+#appContainer .cat-tab.active { color: var(--pinkori-text) !important; }
+#appContainer .cat-tab.active::after { background: var(--pinkori-accent) !important; }
+#subTabsBar:not(.body-subcategory-cards) .sub-tab {
+  background: var(--pinkori-surface) !important;
+  color: var(--pinkori-muted) !important;
+  border: 1px solid var(--pinkori-border) !important;
+}
+#subTabsBar:not(.body-subcategory-cards) .sub-tab.active {
+  background: color-mix(in srgb, var(--pinkori-accent) 22%, var(--pinkori-card)) !important;
+  color: var(--pinkori-text) !important;
+  border-color: var(--pinkori-accent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pinkori-accent) 30%, transparent) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-box {
+  background: var(--pinkori-surface) !important;
+  border-color: var(--pinkori-border) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-pressed="true"] .body-subcategory-box {
+  background: color-mix(in srgb, var(--pinkori-accent) 22%, var(--pinkori-card)) !important;
+  border: 2px solid var(--pinkori-accent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pinkori-accent) 28%, transparent) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-pressed="true"] .body-subcategory-label {
+  color: var(--pinkori-text) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-pressed="false"] .body-subcategory-label {
+  color: var(--pinkori-muted) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-pressed="true"] .body-subcategory-box svg {
+  fill: var(--pinkori-text) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-label="Skin"] .body-subcategory-box svg circle {
+  fill: var(--pinkori-muted) !important;
+  stroke: var(--pinkori-border-strong) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-label="Skin"][aria-pressed="true"] .body-subcategory-box svg circle {
+  fill: var(--pinkori-accent) !important;
+  stroke: var(--pinkori-text) !important;
+}
+#appContainer .item-card {
+  background: var(--pinkori-card) !important;
+  border-color: var(--pinkori-border) !important;
+  color: var(--pinkori-text) !important;
+}
+#appContainer .item-card.selected {
+  background: color-mix(in srgb, var(--pinkori-accent) 14%, var(--pinkori-card)) !important;
+  border-color: var(--pinkori-accent) !important;
+  box-shadow: 0 0 0 1px var(--pinkori-accent) !important;
+}
+#appContainer .item-card.selected .item-thumb {
+  border-color: var(--pinkori-accent) !important;
+}
+#appContainer .item-thumb {
+  background: var(--pinkori-surface) !important;
+  border-color: var(--pinkori-border) !important;
+}
+#appContainer .item-title,
+#appContainer .item-creator,
+#appContainer .items-count,
+#appContainer .item-price {
+  color: var(--pinkori-muted) !important;
+}
+
 </style>
 </head>
 <body>
