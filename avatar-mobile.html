@@ -771,6 +771,52 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
 .item-card.selected .item-thumb{
   border-color:var(--pinkori-accent)!important;
 }
+
+/* Theme-aware Customize selections: Clothing tabs, Body cards and selected items */
+#subTabsBar:not(.body-subcategory-cards) .sub-tab {
+  background: var(--pinkori-surface) !important;
+  color: var(--pinkori-muted) !important;
+  border: 1px solid var(--pinkori-border) !important;
+}
+#subTabsBar:not(.body-subcategory-cards) .sub-tab.active {
+  background: color-mix(in srgb, var(--pinkori-accent) 18%, var(--pinkori-card)) !important;
+  color: var(--pinkori-text) !important;
+  border: 1px solid var(--pinkori-accent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pinkori-accent) 22%, transparent);
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-box {
+  background: var(--pinkori-surface) !important;
+  border: 1px solid var(--pinkori-border) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-pressed="true"] .body-subcategory-box {
+  background: color-mix(in srgb, var(--pinkori-accent) 20%, var(--pinkori-card)) !important;
+  border: 2px solid var(--pinkori-accent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pinkori-accent) 24%, transparent) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-pressed="true"] .body-subcategory-label {
+  color: var(--pinkori-text) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-pressed="false"] .body-subcategory-label {
+  color: var(--pinkori-muted) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-pressed="true"] .body-subcategory-box svg {
+  color: var(--pinkori-text);
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-label="Hair"][aria-pressed="true"] .body-subcategory-box svg {
+  fill: var(--pinkori-text) !important;
+}
+#subTabsBar.body-subcategory-cards .body-subcategory-card[aria-label="Skin"][aria-pressed="true"] .body-subcategory-box svg circle {
+  fill: var(--pinkori-accent) !important;
+  stroke: var(--pinkori-text) !important;
+}
+.item-card.selected {
+  border-color: var(--pinkori-accent) !important;
+  background: color-mix(in srgb, var(--pinkori-accent) 12%, var(--pinkori-card)) !important;
+}
+.item-card.selected .item-thumb {
+  border-color: var(--pinkori-accent) !important;
+}
+
 </style>
   <link rel="icon" type="image/png" href="https://pinkori-cdn.vercel.app/logopinkori.png" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="https://pinkori-cdn.vercel.app/logopinkori.png">
