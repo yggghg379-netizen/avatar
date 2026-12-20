@@ -420,6 +420,23 @@
       color: #fff;
       font-weight: 600;
     }
+    /* Hair and Skin are independent selectable options with a clear active state. */
+    .body-subcategory-card[aria-pressed="true"] .body-subcategory-box {
+      background: #2a2c32!important;
+      border: 2px solid #d4d7dd!important;
+      box-shadow: 0 0 0 1px rgba(255,255,255,.08);
+    }
+    .body-subcategory-card[aria-pressed="true"] .body-subcategory-label {
+      color: #fff!important;
+      font-weight: 600;
+    }
+    .body-subcategory-card[aria-pressed="false"] .body-subcategory-label {
+      color: #9ca0a8;
+    }
+    .body-subcategory-card[aria-label="Skin"][aria-pressed="true"] .body-subcategory-box svg circle {
+      fill: #ffffff;
+      stroke: #ffffff;
+    }
 
     /* Прокручиваемый контент каталога */
     .catalog-scroll {
@@ -1018,7 +1035,7 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
           'Hair':'<svg viewBox="0 0 48 48" width="38" height="38" fill="#2b2d33"><path d="M12 38 C10 22, 13 9, 24 9 C35 9, 38 22, 36 38 L30 38 C30 27, 29 20, 24 18 C19 20, 18 27, 18 38 Z"/></svg>',
           'Head':'<svg viewBox="0 0 48 48" width="38" height="38"><rect x="12" y="8" width="24" height="32" rx="10" fill="#8b8e96"/><circle cx="19" cy="22" r="2" fill="#18191c"/><circle cx="29" cy="22" r="2" fill="#18191c"/><rect x="20" y="30" width="8" height="2" rx="1" fill="#18191c"/></svg>',
           'Build':'<svg viewBox="0 0 48 48" width="38" height="38" fill="#6b707a"><circle cx="18" cy="14" r="3.5"/><rect x="14" y="19" width="8" height="11" rx="2"/><rect x="15" y="31" width="2.5" height="8"/><rect x="19.5" y="31" width="2.5" height="8"/><path d="M32 13 L32 35 M29 16 L32 13 L35 16 M29 32 L32 35 L35 32" stroke="#6b707a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
-          'Skin':'<svg viewBox="0 0 48 48" width="38" height="38"><circle cx="24" cy="24" r="14" fill="#9c7a63" stroke="#e4e6eb" stroke-width="2"/></svg>'
+          'Skin':'<svg viewBox="0 0 48 48" width="38" height="38"><circle cx="24" cy="24" r="14" fill="#8b8e96" stroke="#b8bbc3" stroke-width="2"/></svg>'
         };
         const opts=['Full Body','Hair','Head','Build','Skin'];
         if(!opts.includes(currentSubcategory))currentSubcategory='Full Body';
