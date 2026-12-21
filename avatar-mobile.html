@@ -719,6 +719,13 @@
       color: #191a1f;
     }
   
+    .body-parts-panel{display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px 10px 14px;width:100%;box-sizing:border-box;border-bottom:1px solid var(--pinkori-border);background:var(--pinkori-bg);}
+    .body-parts-panel.visible{display:flex;}
+    .body-parts-title{font-size:13px;font-weight:700;color:var(--pinkori-text);text-align:center;}
+    .body-parts-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:100%;max-width:560px;}
+    .body-part-option{min-width:0;padding:9px 2px;border:1px solid var(--pinkori-border);border-radius:9px;background:var(--pinkori-surface);color:var(--pinkori-text);font-size:clamp(8px,2.5vw,11px);font-weight:600;line-height:1.15;text-align:center;white-space:normal;cursor:pointer;}
+    .body-part-option.active{background:var(--pinkori-accent);border-color:var(--pinkori-accent);color:#fff;}
+    @media(max-width:360px){.body-parts-options{gap:3px}.body-part-option{font-size:8px;padding:8px 1px;}}
     #avatarMobileCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
     .fbx-loader-box.hidden{display:none;}
     .search-field{display:none;position:absolute;right:12px;top:58px;z-index:15;width:min(70%,260px);padding:9px 12px;border-radius:18px;border:1px solid #454852;background:#202229;color:#fff;font-size:14px;outline:none;}
@@ -942,6 +949,17 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
         <button class="sub-tab" onclick="switchSubTab(this)">Full Body</button>
       </div>
 
+      <div class="body-parts-panel" id="bodyPartsPanel">
+        <div class="body-parts-title">Body Parts</div>
+        <div class="body-parts-options" id="bodyPartsOptions">
+          <button type="button" class="body-part-option active" onclick="selectInlineBodyPart(this)">Full Body</button>
+          <button type="button" class="body-part-option" onclick="selectInlineBodyPart(this)">Torso</button>
+          <button type="button" class="body-part-option" onclick="selectInlineBodyPart(this)">Right Arm</button>
+          <button type="button" class="body-part-option" onclick="selectInlineBodyPart(this)">Left Arm</button>
+          <button type="button" class="body-part-option" onclick="selectInlineBodyPart(this)">Right Leg</button>
+          <button type="button" class="body-part-option" onclick="selectInlineBodyPart(this)">Left Leg</button>
+        </div>
+      </div>
       <div class="catalog-scroll">
         <div class="section-header">
           <h2 class="section-title" id="sectionTitle">Avatars</h2>
@@ -1075,6 +1093,8 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
     function filteredItems(){let arr=(catalogData[currentCategory]||[]).slice();if(currentMode==='Customize'){arr=arr.filter(x=>x.owned||equippedSet.has(x.id));if(currentCategory==='Avatars')arr=arr.filter(x=>x.sub===currentSubcategory);else if(currentCategory!=='Body')arr=arr.filter(x=>x.sub===currentSubcategory||currentSubcategory==='All Scenes');}
       if(currentMode==='Marketplace'&&currentMarketplaceSubcategory){const map={Clothing:{Shirts:['Tops'],'T-Shirts':['Tops'],Sweaters:['Outerwear'],Jackets:['Outerwear'],Pants:['Bottoms'],Shorts:['Bottoms']},Accessories:{Head:['Head'],Face:['Face'],Neck:['Neck'],Shoulder:['Shoulder'],Front:['Front'],Back:['Back'],Waist:['Waist']},Body:{Heads:['Head'],Faces:['Head'],Torsos:['Build','Full Body'],Arms:['Build','Full Body'],Legs:['Build','Full Body'],Skin:['Skin']}};if(map[currentCategory])arr=arr.filter(x=>(map[currentCategory][currentMarketplaceSubcategory]||[currentMarketplaceSubcategory]).includes(x.sub));}
       if(searchQuery)arr=arr.filter(x=>(x.name+' '+x.creator+' '+x.id).toLowerCase().includes(searchQuery));return arr;}
+    function updateBodyPartsPanel(){const panel=document.getElementById('bodyPartsPanel');if(panel)panel.classList.toggle('visible',currentMode==='Customize'&&currentCategory==='Body');}
+    function selectInlineBodyPart(el){document.querySelectorAll('.body-part-option').forEach(x=>x.classList.toggle('active',x===el));selectedBodyPartOption=el.textContent.trim();const title=document.getElementById('sectionTitle');if(title)title.textContent=currentCategory+' · '+selectedBodyPartOption;}
     function renderSubtabs(){
       const bar=document.getElementById('subTabsBar');
       if(currentMode==='Customize'&&currentCategory==='Body'){
@@ -1096,12 +1116,14 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
           card.innerHTML='<span class="body-subcategory-box">'+icons[label]+'</span><span class="body-subcategory-label">'+label+'</span>';
           card.setAttribute('aria-label',label);
           card.setAttribute('aria-pressed',currentSubcategory===label?'true':'false');
-          card.onclick=()=>{currentSubcategory=label;renderSubtabs();renderItems();if(label==="Full Body"&&currentMode==="Customize"&&currentCategory==="Body")openPartsModal();};
+          card.onclick=()=>{currentSubcategory=label;renderSubtabs();renderItems();updateBodyPartsPanel();};
           bar.appendChild(card);
         });
         bar.style.display='flex';
+        updateBodyPartsPanel();
         return;
       }
+      updateBodyPartsPanel();
       bar.className='sub-tabs'+(currentMode==='Marketplace'?' marketplace-sub-tabs':'');
       let opts=[];
       if(currentMode==='Customize'){opts=({Avatars:['Purchased','Creations'],Backgrounds:['All Scenes'],Body:['Full Body','Hair','Head','Build','Skin'],Clothing:['Tops','Bottoms','Outerwear'],Accessories:['Head','Face','Back'],Animations:['Idle','Walk']})[currentCategory]||[];}
@@ -1155,7 +1177,7 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
       if(item.modelPath)window.dispatchEvent(new CustomEvent('avatar-mobile-model',{detail:item.modelPath}));
       equippedSet.add(item.id);renderItems();
     }
-    function openPartsModal(){document.getElementById('partsModal').classList.add('open');}
+    function openPartsModal(){}
     function closePartsModal(){document.getElementById('partsModal').classList.remove('open');}
     function applyBodyPartSelection(){closePartsModal();renderItems();}
     function selectBodyPart(el){document.querySelectorAll('.part-btn').forEach(x=>x.classList.toggle('active',x===el));selectedBodyPartOption=el.textContent.trim();}
@@ -1163,7 +1185,7 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
     document.getElementById('mobileSearchField').addEventListener('input',e=>{searchQuery=e.target.value.trim().toLowerCase();renderItems();});
     window.addEventListener('DOMContentLoaded',()=>{updateSegIndicator(document.querySelector('.seg-tab.active'));renderSubtabs();renderItems();});
     window.addEventListener('resize',()=>updateSegIndicator(document.querySelector('.seg-tab.active')));
-    window.switchTopTab=switchTopTab;window.switchCatTab=switchCatTab;window.switchSubTab=switchSubTab;window.handlePrimaryAction=handlePrimaryAction;window.toggleMoreOptions=toggleMoreOptions;window.toggleFavorite=toggleFavorite;window.shareSelectedItem=shareSelectedItem;window.reportSelectedItem=reportSelectedItem;window.openPartsModal=openPartsModal;window.closePartsModal=closePartsModal;window.selectBodyPart=selectBodyPart;
+    window.switchTopTab=switchTopTab;window.switchCatTab=switchCatTab;window.switchSubTab=switchSubTab;window.handlePrimaryAction=handlePrimaryAction;window.toggleMoreOptions=toggleMoreOptions;window.toggleFavorite=toggleFavorite;window.shareSelectedItem=shareSelectedItem;window.reportSelectedItem=reportSelectedItem;window.openPartsModal=openPartsModal;window.closePartsModal=closePartsModal;window.selectBodyPart=selectBodyPart;window.selectInlineBodyPart=selectInlineBodyPart;
   </script>
   <script type="module">
     import * as THREE from 'three';
