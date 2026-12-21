@@ -979,7 +979,7 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
           <button class="part-btn" onclick="selectBodyPart(this)">Right Leg</button>
           <button class="part-btn" onclick="selectBodyPart(this)">Left Leg</button>
         </div>
-        <button class="action-btn primary" style="width: 100%;" onclick="closePartsModal()">Apply</button>
+        <button class="action-btn primary" style="width: 100%;" onclick="applyBodyPartSelection()">Apply</button>
       </div>
     </div>
   </div>
@@ -1096,7 +1096,7 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
           card.innerHTML='<span class="body-subcategory-box">'+icons[label]+'</span><span class="body-subcategory-label">'+label+'</span>';
           card.setAttribute('aria-label',label);
           card.setAttribute('aria-pressed',currentSubcategory===label?'true':'false');
-          card.onclick=()=>{currentSubcategory=label;renderSubtabs();renderItems();};
+          card.onclick=()=>{currentSubcategory=label;renderSubtabs();renderItems();if(label==="Full Body"&&currentMode==="Customize"&&currentCategory==="Body")openPartsModal();};
           bar.appendChild(card);
         });
         bar.style.display='flex';
@@ -1120,7 +1120,7 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
       });
     }
     const robuxSvg = `<svg class="robux-mini" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/></svg>`;
-    function renderItems(){const grid=document.getElementById('itemsGrid');const items=filteredItems();grid.innerHTML='';items.forEach((item,index)=>{const card=document.createElement('div');card.className='item-card'+(selectedCardIndex===item.id?' selected':'');card.innerHTML='<div class="item-thumb"><div class="thumb-spinner"></div></div><div class="item-title"></div><div class="item-creator"></div>'+(currentMode==='Marketplace'?'<div class="item-price">'+robuxSvg+'<span>0</span></div>':'');card.querySelector('.item-title').textContent=item.name;card.querySelector('.item-creator').textContent=item.creator;card.onclick=()=>{selectedCardIndex=selectedCardIndex===item.id?null:item.id;renderItems();updateActions();};grid.appendChild(card);});document.getElementById('mobileItemsCount').textContent=items.length+' items';document.getElementById('sectionTitle').textContent=currentCategory;updateActions();}
+    function renderItems(){const grid=document.getElementById('itemsGrid');const items=filteredItems();grid.innerHTML='';items.forEach((item,index)=>{const card=document.createElement('div');card.className='item-card'+(selectedCardIndex===item.id?' selected':'');card.innerHTML='<div class="item-thumb"><div class="thumb-spinner"></div></div><div class="item-title"></div><div class="item-creator"></div>'+(currentMode==='Marketplace'?'<div class="item-price">'+robuxSvg+'<span>0</span></div>':'');card.querySelector('.item-title').textContent=item.name;card.querySelector('.item-creator').textContent=item.creator;card.onclick=()=>{selectedCardIndex=selectedCardIndex===item.id?null:item.id;renderItems();updateActions();};grid.appendChild(card);});document.getElementById('mobileItemsCount').textContent=items.length+' items';document.getElementById('sectionTitle').textContent=currentCategory+(currentMode==="Customize"&&currentCategory==="Body"&&currentSubcategory==="Full Body"&&selectedBodyPartOption!=="Full Body"?" · "+selectedBodyPartOption:"");updateActions();}
     const favoriteItems=new Set();
     function selectedMarketplaceItem(){return (catalogData[currentCategory]||[]).find(x=>x.id===selectedCardIndex)||null;}
     function updateActions(){
@@ -1157,6 +1157,7 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
     }
     function openPartsModal(){document.getElementById('partsModal').classList.add('open');}
     function closePartsModal(){document.getElementById('partsModal').classList.remove('open');}
+    function applyBodyPartSelection(){closePartsModal();renderItems();}
     function selectBodyPart(el){document.querySelectorAll('.part-btn').forEach(x=>x.classList.toggle('active',x===el));selectedBodyPartOption=el.textContent.trim();}
     document.getElementById('mobileSearchToggle').addEventListener('click',()=>{const f=document.getElementById('mobileSearchField');f.classList.toggle('open');if(f.classList.contains('open'))f.focus();else{f.value='';searchQuery='';renderItems();}});
     document.getElementById('mobileSearchField').addEventListener('input',e=>{searchQuery=e.target.value.trim().toLowerCase();renderItems();});
