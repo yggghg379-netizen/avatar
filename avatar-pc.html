@@ -1287,17 +1287,30 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
       const titleEl = document.getElementById('section-title');
       const countEl = document.getElementById('items-count');
 
-      let list = catalogData[currentCategory] || [];
+      let list = (catalogData[currentCategory] || []).slice();
 
       if (currentMode === 'Customize') {
-        if (currentCategory === 'Body') {
-          list = list.filter(item => item.owned);
-        } else {
-          list = list.filter(item => item.owned && item.sub === currentSubcategory);
+        list = list.filter(item => item.owned || equippedSet.has(item.id));
+        // Mobile behavior: Body keeps the whole owned body catalog visible;
+        // the selected Body Parts option is a separate selection, not a catalog filter.
+        if (currentCategory === 'Avatars') {
+          list = list.filter(item => item.sub === currentSubcategory);
+        } else if (currentCategory !== 'Body') {
+          list = list.filter(item => item.sub === currentSubcategory);
         }
       }
+
+      if (currentMode === 'Marketplace' && currentMarketplaceSubcategory) {
+        const allowedSubs = marketplaceCategoryMap[currentCategory]?.[currentMarketplaceSubcategory]
+          || [currentMarketplaceSubcategory];
+        if (marketplaceCategoryMap[currentCategory]) {
+          list = list.filter(item => allowedSubs.includes(item.sub));
+        }
+      }
+
       if (searchQuery) {
-        list = list.filter(item => item.name.toLowerCase().includes(searchQuery.toLowerCase()));
+        const query = searchQuery.toLowerCase();
+        list = list.filter(item => (item.name + ' ' + item.creator + ' ' + item.id).toLowerCase().includes(query));
       }
 
       titleEl.textContent = currentCategory;
@@ -1332,8 +1345,41 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
       });
     }
 
+    // Category defaults and subcategory rules are kept in sync with avatar-mobile.html.
+    const categoryDefaults = {
+      Avatars: 'Purchased',
+      Backgrounds: 'All Scenes',
+      Body: 'Full Body',
+      Clothing: 'Tops',
+      Accessories: 'Head',
+      Animations: 'Idle'
+    };
+    const marketplaceCategoryDefaults = {
+      Body: 'Heads',
+      Clothing: 'Shirts',
+      Accessories: 'Head'
+    };
+    const marketplaceCategoryMap = {
+      Clothing: {
+        Shirts: ['Tops'], 'T-Shirts': ['Tops'], Sweaters: ['Outerwear'],
+        Jackets: ['Outerwear'], Pants: ['Bottoms'], Shorts: ['Bottoms']
+      },
+      Accessories: {
+        Head: ['Head'], Face: ['Face'], Neck: ['Neck'], Shoulder: ['Shoulder'],
+        Front: ['Front'], Back: ['Back'], Waist: ['Waist']
+      },
+      Body: {
+        Heads: ['Head'], Faces: ['Head'], Torsos: ['Build', 'Full Body'],
+        Arms: ['Build', 'Full Body'], Legs: ['Build', 'Full Body'], Skin: ['Skin']
+      }
+    };
+
     function setActiveCategoryTab(cat) {
+      if (!catalogData[cat]) return;
       currentCategory = cat;
+      currentSubcategory = categoryDefaults[cat] || '';
+      currentMarketplaceSubcategory = marketplaceCategoryDefaults[cat] || '';
+      selectedBodyPartOption = 'Full Body';
       document.querySelectorAll('.cat-tab').forEach(t => {
         t.classList.toggle('active', t.getAttribute('data-cat') === cat);
       });
@@ -1343,6 +1389,7 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
       currentMode = 'Marketplace';
       btnMarket.classList.add('active');
       btnCustom.classList.remove('active');
+      currentMarketplaceSubcategory = marketplaceCategoryDefaults[currentCategory] || '';
       renderCustomizeSubpanel();
       updateBottomBar();
       renderCatalog();
@@ -1352,8 +1399,7 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
       currentMode = 'Customize';
       btnCustom.classList.add('active');
       btnMarket.classList.remove('active');
-      setActiveCategoryTab('Body');
-      currentSubcategory = 'Full Body';
+      currentSubcategory = categoryDefaults[currentCategory] || '';
       selectedBodyPartOption = 'Full Body';
       renderCustomizeSubpanel();
       updateBottomBar();
@@ -1364,6 +1410,7 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
       tab.addEventListener('click', () => {
         setActiveCategoryTab(tab.getAttribute('data-cat'));
         renderCustomizeSubpanel();
+        updateBottomBar();
         renderCatalog();
       });
     });
