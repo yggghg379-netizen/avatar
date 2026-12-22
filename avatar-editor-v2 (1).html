@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avatar Editor — Marketplace & Customize</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: #111214;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+    }
+
+    /* === ЛЕВАЯ ПАНЕЛЬ (КАТАЛОГ / КАСТОМИЗАЦИЯ) === */
+    .left-panel {
+      width: 60.5%;
+      height: 100%;
+      background-color: #121214;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #232529;
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-header {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0 20px;
+      flex-shrink: 0;
+    }
+
+    .mode-switch {
+      display: flex;
+      background-color: #26282c;
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: #b5b8bf;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background-color: #464950;
+      color: #ffffff;
+    }
+
+    .search-btn {
+      position: absolute;
+      right: 22px;
+      background: transparent;
+      border: none;
+      color: #e1e3e8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      border-radius: 50%;
+    }
+    .search-btn:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .search-input-wrap {
+      position: absolute;
+      right: 54px;
+      display: none;
+    }
+    .search-input-wrap.open {
+      display: block;
+    }
+    .search-input {
+      background: #26282c;
+      border: 1px solid #3c3f46;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      outline: none;
+      width: 200px;
+    }
+
+    /* Вкладки категорий */
+    .category-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      border-bottom: 1px solid #24262a;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .category-tabs {
+      display: flex;
+      gap: 20px;
+      height: 100%;
+      overflow-x: auto;
+    }
+    .category-tabs::-webkit-scrollbar { display: none; }
+
+    .cat-tab {
+      background: transparent;
+      border: none;
+      color: #a4a7ae;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      position: relative;
+      white-space: nowrap;
+    }
+    .cat-tab:hover {
+      color: #ffffff;
+    }
+    .cat-tab.active {
+      color: #ffffff;
+    }
+    .cat-tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background-color: #ffffff;
+      border-radius: 2px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: none;
+      color: #d4d7dd;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* === ПАНЕЛЬ ПОДКАТЕГОРИЙ В CUSTOMIZE === */
+    .customize-subpanel {
+      display: none;
+      flex-direction: column;
+      padding: 14px 18px 10px 18px;
+      border-bottom: 1px solid #24262a;
+      flex-shrink: 0;
+    }
+    .customize-subpanel.visible {
+      display: flex;
+    }
+
+    .subcat-cards-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .subcat-cards-row::-webkit-scrollbar { display: none; }
+
+    .subcat-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      width: 78px;
+      flex-shrink: 0;
+    }
+
+    .subcat-box {
+      width: 78px;
+      height: 78px;
+      background-color: #1c1d20;
+      border: 1.5px solid #2a2c32;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .subcat-card:hover .subcat-box {
+      background-color: #24262b;
+    }
+    .subcat-card.active .subcat-box {
+      background-color: #2a2c32;
+      border: 2px solid #d4d7dd;
+    }
+
+    .subcat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #9ca0a8;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .subcat-card.active .subcat-label {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .subcat-dropdown-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .subcat-dropdown-row.hidden {
+      display: none;
+    }
+
+    .subcat-prefix-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e4e6eb;
+    }
+
+    .subcat-pill-select {
+      background-color: #26282e;
+      border: none;
+      border-radius: 16px;
+      padding: 6px 12px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .subcat-pill-select:hover {
+      background-color: #32353d;
+    }
+
+    /* === МОДАЛЬНОЕ ОКНО SHOW BODY PARTS === */
+    .body-parts-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .body-parts-backdrop.open {
+      display: flex;
+    }
+
+    .body-parts-modal {
+      width: 310px;
+      background-color: #1c1e22;
+      border: 1px solid #2b2e35;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f3f4f6;
+    }
+
+    .modal-close-btn {
+      background: transparent;
+      border: none;
+      color: #b5b8bf;
+      cursor: pointer;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .modal-close-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .radio-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+
+    .radio-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid #8a8f99;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.12s ease;
+    }
+
+    .radio-option.selected .radio-circle {
+      background-color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .radio-option.selected .radio-circle::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #1c1e22;
+    }
+
+    .modal-apply-btn {
+      width: 100%;
+      height: 38px;
+      background-color: #3652b8;
+      border: none;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .modal-apply-btn:hover {
+      background-color: #4162d4;
+    }
+
+    /* Прокручиваемая область с товарами */
+    .catalog-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 30px 18px;
+    }
+    .catalog-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .catalog-scroll::-webkit-scrollbar-thumb {
+      background: #2f3238;
+      border-radius: 3px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.2px;
+    }
+
+    .items-count {
+      font-size: 12px;
+      color: #8f939c;
+    }
+
+    /* Сетка карточек */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px 12px;
+    }
+
+    /* Карточка товара */
+    .item-card {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .item-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: #242629;
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      border: 2px solid transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .item-card:hover .item-thumb {
+      background-color: #2c2f34;
+    }
+    .item-card.equipped .item-thumb {
+      border-color: #ffffff;
+    }
+
+    /* Анимация загрузки внутри иконки карточки */
+    .item-thumb::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        110deg,
+        transparent 25%,
+        rgba(255, 255, 255, 0.06) 50%,
+        transparent 75%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .thumb-spinner {
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid rgba(255, 255, 255, 0.14);
+      border-top-color: rgba(255, 255, 255, 0.65);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      z-index: 1;
+    }
+
+    .item-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f2f3f5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+
+    .item-creator {
+      font-size: 11px;
+      color: #8f939c;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.35;
+    }
+
+    .item-price {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #d1d4dc;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 1px;
+    }
+
+    .robux-mini {
+      width: 12px;
+      height: 12px;
+      fill: #d1d4dc;
+      flex-shrink: 0;
+    }
+
+    /* === ПРАВАЯ ПАНЕЛЬ (3D ПРЕВЬЮ АВАТАРА) === */
+    .right-panel {
+      width: 39.5%;
+      height: 100%;
+      position: relative;
+      background: #3d3e42;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewport-wrap {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      min-height: 0;
+    }
+
+    #avatar-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(34, 35, 39, 0.45);
+      z-index: 4;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .loading-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 3.5px solid rgba(255, 255, 255, 0.16);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Левый плавающий блок кнопок внутри 3D окна */
+    .floating-tools {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 5;
+    }
+
+    .tool-pill {
+      background: rgba(24, 25, 28, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 38px;
+    }
+
+    .tool-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #e4e6eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s;
+    }
+    .tool-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .tool-icon-btn.active {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* === НИЖНЯЯ ПАНЕЛЬ ПОКУПКИ / MANAGE IN CUSTOMIZE === */
+    .marketplace-bottom-bar {
+      background-color: #16171a;
+      border-top: 1px solid #26282e;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 6;
+      flex-shrink: 0;
+    }
+    .marketplace-bottom-bar.visible {
+      display: flex;
+    }
+
+    .buy-primary-btn {
+      flex: 1;
+      height: 40px;
+      background-color: #335fff;
+      border: none;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .buy-primary-btn:hover {
+      background-color: #2952e3;
+    }
+    .buy-primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    .buy-primary-btn.manage-state {
+      background-color: #26282e;
+      border: 1px solid #353841;
+      color: #e4e6eb;
+      font-weight: 600;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .buy-robux-icon {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    .more-options-btn {
+      width: 40px;
+      height: 40px;
+      background-color: #23252a;
+      border: 1px solid #353841;
+      border-radius: 8px;
+      color: #e4e6eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+    .more-options-btn:hover {
+      background-color: #2d3037;
+    }
+    .more-options-btn.hidden {
+      display: none;
+    }
+
+    @media (max-width: 1150px) {
+      .items-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column-reverse; }
+      .left-panel { width: 100%; height: 55%; }
+      .right-panel { width: 100%; height: 45%; }
+      .items-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+
+  <!-- Three.js + FBXLoader -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- ==================== ЛЕВАЯ ПАНЕЛЬ ==================== -->
+  <div class="left-panel">
+    <div class="top-header">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btn-marketplace">Marketplace</button>
+        <button class="mode-btn" id="btn-customize">Customize</button>
+      </div>
+
+      <div class="search-input-wrap" id="search-wrap">
+        <input type="text" class="search-input" id="search-input" placeholder="Search..." />
+      </div>
+
+      <button class="search-btn" id="search-toggle" title="Search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="category-bar">
+      <div class="category-tabs" id="category-tabs">
+        <button class="cat-tab active" data-cat="Avatars">Avatars</button>
+        <button class="cat-tab" data-cat="Backgrounds">Backgrounds</button>
+        <button class="cat-tab" data-cat="Body">Body</button>
+        <button class="cat-tab" data-cat="Clothing">Clothing</button>
+        <button class="cat-tab" data-cat="Accessories">Accessories</button>
+        <button class="cat-tab" data-cat="Animations">Animations</button>
+      </div>
+
+      <button class="filter-btn" id="filter-btn" title="Filters">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <circle cx="9" cy="6" r="2" fill="#121214"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <circle cx="15" cy="12" r="2" fill="#121214"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+          <circle cx="11" cy="18" r="2" fill="#121214"></circle>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Блок подкатегорий для Customize -->
+    <div class="customize-subpanel" id="customize-subpanel">
+      <div class="subcat-cards-row" id="subcat-cards-row"></div>
+      <div class="subcat-dropdown-row" id="subcat-dropdown-row">
+        <span class="subcat-prefix-text" id="subcat-prefix-text">Body Parts</span>
+        <button class="subcat-pill-select" id="subcat-pill-select">
+          <span id="subcat-pill-label">Full Body</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="catalog-scroll" id="catalog-scroll">
+      <div class="section-header" id="section-header">
+        <div class="section-title" id="section-title">Avatars</div>
+        <div class="items-count" id="items-count">10 items</div>
+      </div>
+      <div class="items-grid" id="items-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО SHOW BODY PARTS ==================== -->
+  <div class="body-parts-backdrop" id="body-parts-backdrop">
+    <div class="body-parts-modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">Show Body Parts</div>
+        <button class="modal-close-btn" id="modal-close-btn" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="radio-list" id="modal-radio-list"></div>
+
+      <button class="modal-apply-btn" id="modal-apply-btn">Apply</button>
+    </div>
+  </div>
+
+  <!-- ==================== ПРАВАЯ ПАНЕЛЬ (3D + НИЖНЯЯ ПАНЕЛЬ ПОКУПКИ) ==================== -->
+  <div class="right-panel" id="right-panel">
+    <div class="viewport-wrap" id="viewport-wrap">
+      <canvas id="avatar-canvas"></canvas>
+
+      <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+      </div>
+
+      <!-- Плавающие инструменты слева -->
+      <div class="floating-tools">
+        <div class="tool-pill">
+          <button class="tool-icon-btn active" id="btn-pose" title="Animation / Pose">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5" r="2.5"/>
+              <path d="M9 9h6l2 5h-2.5l-1-3v8h-3v-8l-1 3H7l2-5z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="tool-pill">
+          <button class="tool-icon-btn" id="btn-undo" title="Reset Camera">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 14L4 9l5-5"/>
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Нижняя панель при выборе вещи в Marketplace -->
+    <div class="marketplace-bottom-bar" id="marketplace-bottom-bar">
+      <button class="buy-primary-btn" id="buy-primary-btn">
+        <svg class="buy-robux-icon" id="buy-robux-icon" viewBox="0 0 24 24">
+          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/>
+        </svg>
+        <span id="buy-btn-text">0</span>
+      </button>
+
+      <button class="more-options-btn" id="more-options-btn" title="More">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"></circle>
+          <circle cx="8.5" cy="12" r="1" fill="currentColor"></circle>
+          <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
+          <circle cx="15.5" cy="12" r="1" fill="currentColor"></circle>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== СКРИПТЫ ==================== -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+
+    const robuxSvg = `<svg class="robux-mini" viewBox="0 0 24 24"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/></svg>`;
+
+    const subIcons = {
+      fullBody: `<svg width="38" height="44" viewBox="0 0 40 48" fill="#d1d4dc"><rect x="15" y="4" width="10" height="9" rx="2"/><rect x="12" y="15" width="16" height="15" rx="2"/><path d="M10 16 L4 27 L7 29 L12 20 Z"/><path d="M30 16 L36 27 L33 29 L28 20 Z"/><rect x="13" y="31" width="6" height="13" rx="1.5"/><rect x="21" y="31" width="6" height="13" rx="1.5"/></svg>`,
+      hair: `<svg width="42" height="42" viewBox="0 0 48 48" fill="#2b2d33"><path d="M12 38 C10 22, 13 9, 24 9 C35 9, 38 22, 36 38 L30 38 C30 27, 29 20, 24 18 C19 20, 18 27, 18 38 Z"/></svg>`,
+      head: `<svg width="40" height="40" viewBox="0 0 48 48"><rect x="12" y="8" width="24" height="32" rx="10" fill="#8b8e96"/><circle cx="19" cy="22" r="2" fill="#18191c"/><circle cx="29" cy="22" r="2" fill="#18191c"/><rect x="20" y="30" width="8" height="2" rx="1" fill="#18191c"/></svg>`,
+      build: `<svg width="38" height="38" viewBox="0 0 48 48" fill="#6b707a"><circle cx="18" cy="14" r="3.5"/><rect x="14" y="19" width="8" height="11" rx="2"/><rect x="15" y="31" width="2.5" height="8"/><rect x="19.5" y="31" width="2.5" height="8"/><path d="M32 13 L32 35 M29 16 L32 13 L35 16 M29 32 L32 35 L35 32" stroke="#6b707a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+      skin: `<svg width="38" height="38" viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="#9c7a63" stroke="#e4e6eb" stroke-width="2"/></svg>`
+    };
+
+    const filterMenus = {
+      'Full Body': {
+        title: 'Show Body Parts',
+        options: ['Full Body', 'Torso', 'Right Arm', 'Left Arm', 'Right Leg', 'Left Leg']
+      },
+      'Hair': {
+        title: 'Show Hair',
+        options: ['All Hair', 'Long Hair', 'Short Hair']
+      },
+      'Head': {
+        title: 'Show Head Parts',
+        options: ['Classic Heads', 'Dynamic Heads', 'Faces']
+      },
+      'Build': {
+        title: 'Body Scale',
+        options: ['Standard R15', 'Tall', 'Compact']
+      },
+      'Skin': {
+        title: 'Skin Tone',
+        options: ['All Tones', 'Warm', 'Cool']
+      }
+    };
+
+    const customizeSubcategories = {
+      Body: {
+        prefix: 'Body Parts',
+        items: [
+          { id: 'Full Body', label: 'Full Body', icon: subIcons.fullBody },
+          { id: 'Hair', label: 'Hair', icon: subIcons.hair },
+          { id: 'Head', label: 'Head', icon: subIcons.head },
+          { id: 'Build', label: 'Build', icon: subIcons.build },
+          { id: 'Skin', label: 'Skin', icon: subIcons.skin }
+        ]
+      },
+      Avatars: {
+        prefix: 'Characters',
+        items: [
+          { id: 'Purchased', label: 'Purchased', icon: subIcons.fullBody },
+          { id: 'Creations', label: 'Creations', icon: subIcons.build }
+        ]
+      },
+      Backgrounds: {
+        prefix: 'Scenes',
+        items: [
+          { id: 'All Scenes', label: 'All Scenes', icon: subIcons.skin }
+        ]
+      },
+      Clothing: {
+        prefix: 'Apparel',
+        items: [
+          { id: 'Tops', label: 'Tops', icon: subIcons.fullBody },
+          { id: 'Bottoms', label: 'Bottoms', icon: subIcons.build },
+          { id: 'Outerwear', label: 'Outerwear', icon: subIcons.hair }
+        ]
+      },
+      Accessories: {
+        prefix: 'Gear',
+        items: [
+          { id: 'Head', label: 'Head', icon: subIcons.head },
+          { id: 'Face', label: 'Face', icon: subIcons.skin },
+          { id: 'Back', label: 'Back', icon: subIcons.fullBody }
+        ]
+      },
+      Animations: {
+        prefix: 'Emotes & Packs',
+        items: [
+          { id: 'Idle', label: 'Idle', icon: subIcons.fullBody },
+          { id: 'Walk', label: 'Walk', icon: subIcons.build }
+        ]
+      }
+    };
+
+    const catalogData = {
+      Avatars: [
+        { id: 'av1', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Purchased', modelPath: './avatar.fbx' },
+        { id: 'av2', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Purchased', modelPath: './avatar.fbx' },
+        { id: 'av3', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Purchased', modelPath: './avatar.fbx' },
+        { id: 'av4', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Creations', modelPath: './avatar.fbx' },
+        { id: 'av5', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Creations', modelPath: './avatar.fbx' },
+        { id: 'av6', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Purchased', modelPath: './avatar.fbx' },
+        { id: 'av7', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Purchased', modelPath: './avatar.fbx' },
+        { id: 'av8', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Creations', modelPath: './avatar.fbx' },
+        { id: 'av9', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Purchased', modelPath: './avatar.fbx' },
+        { id: 'av10', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Purchased', modelPath: './avatar.fbx' }
+      ],
+      Backgrounds: [
+        { id: 'bg1', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'All Scenes', bgHex: 0x3d3e42 },
+        { id: 'bg2', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'All Scenes', bgHex: 0x2b1d3d },
+        { id: 'bg3', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'All Scenes', bgHex: 0x172554 },
+        { id: 'bg4', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'All Scenes', bgHex: 0x141518 },
+        { id: 'bg5', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'All Scenes', bgHex: 0x451a1a },
+        { id: 'bg6', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'All Scenes', bgHex: 0x143326 },
+        { id: 'bg7', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'All Scenes', bgHex: 0x13383e },
+        { id: 'bg8', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'All Scenes', bgHex: 0x4a3f35 },
+        { id: 'bg9', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'All Scenes', bgHex: 0x3b3354 },
+        { id: 'bg10', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'All Scenes', bgHex: 0x334155 }
+      ],
+      Body: [
+        { id: 'bd1', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Full Body' },
+        { id: 'bd2', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Full Body' },
+        { id: 'bd3', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Full Body' },
+        { id: 'bd4', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Full Body' },
+        { id: 'bd5', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Full Body' },
+        { id: 'bd6', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Hair' },
+        { id: 'bd7', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Hair' },
+        { id: 'bd8', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Head' },
+        { id: 'bd9', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Build' },
+        { id: 'bd10', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Skin' }
+      ],
+      Clothing: [
+        { id: 'cl1', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Tops' },
+        { id: 'cl2', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Outerwear' },
+        { id: 'cl3', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Tops' },
+        { id: 'cl4', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Tops' },
+        { id: 'cl5', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Tops' },
+        { id: 'cl6', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Bottoms' },
+        { id: 'cl7', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Outerwear' },
+        { id: 'cl8', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Tops' },
+        { id: 'cl9', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Bottoms' },
+        { id: 'cl10', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Tops' }
+      ],
+      Accessories: [
+        { id: 'ac1', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Head' },
+        { id: 'ac2', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Head' },
+        { id: 'ac3', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Head' },
+        { id: 'ac4', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Head' },
+        { id: 'ac5', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Head' },
+        { id: 'ac6', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Head' },
+        { id: 'ac7', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Face' },
+        { id: 'ac8', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Back' },
+        { id: 'ac9', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Face' },
+        { id: 'ac10', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Head' }
+      ],
+      Animations: [
+        { id: 'an1', name: 'Not Available', creator: 'username', price: 0, owned: true, sub: 'Idle' },
+        { id: 'an2', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Walk' },
+        { id: 'an3', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Walk' },
+        { id: 'an4', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Walk' },
+        { id: 'an5', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Idle' },
+        { id: 'an6', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Idle' },
+        { id: 'an7', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Idle' },
+        { id: 'an8', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Idle' },
+        { id: 'an9', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Idle' },
+        { id: 'an10', name: 'Not Available', creator: 'username', price: 0, owned: false, sub: 'Idle' }
+      ]
+    };
+
+    let currentMode = 'Marketplace';
+    let currentCategory = 'Avatars';
+    let currentSubcategory = 'Full Body';
+    let selectedBodyPartOption = 'Full Body';
+    let tempBodyPartOption = 'Full Body';
+    let searchQuery = '';
+    let selectedMarketplaceItem = null;
+    const equippedSet = new Set(['av1', 'bg1', 'bd1', 'bd6', 'bd8', 'bd9', 'bd10', 'cl1', 'ac1', 'an1']);
+
+    const bottomBar = document.getElementById('marketplace-bottom-bar');
+    const buyPrimaryBtn = document.getElementById('buy-primary-btn');
+    const buyRobuxIcon = document.getElementById('buy-robux-icon');
+    const buyBtnText = document.getElementById('buy-btn-text');
+    const moreOptionsBtn = document.getElementById('more-options-btn');
+    const filterBtn = document.getElementById('filter-btn');
+
+    const customizeSubpanel = document.getElementById('customize-subpanel');
+    const subcatCardsRow = document.getElementById('subcat-cards-row');
+    const subcatDropdownRow = document.getElementById('subcat-dropdown-row');
+    const subcatPrefixText = document.getElementById('subcat-prefix-text');
+    const subcatPillSelect = document.getElementById('subcat-pill-select');
+    const subcatPillLabel = document.getElementById('subcat-pill-label');
+    const sectionHeader = document.getElementById('section-header');
+
+    const bodyPartsBackdrop = document.getElementById('body-parts-backdrop');
+    const modalTitle = document.getElementById('modal-title');
+    const modalRadioList = document.getElementById('modal-radio-list');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalApplyBtn = document.getElementById('modal-apply-btn');
+
+    const btnMarket = document.getElementById('btn-marketplace');
+    const btnCustom = document.getElementById('btn-customize');
+
+    function openFilterModal() {
+      const menuConfig = filterMenus[currentSubcategory] || {
+        title: `Show ${currentSubcategory}`,
+        options: [currentSubcategory]
+      };
+      modalTitle.textContent = menuConfig.title;
+
+      if (!menuConfig.options.includes(selectedBodyPartOption)) {
+        selectedBodyPartOption = menuConfig.options[0];
+      }
+      tempBodyPartOption = selectedBodyPartOption;
+
+      renderModalRadios(menuConfig.options);
+      bodyPartsBackdrop.classList.add('open');
+    }
+
+    function renderModalRadios(options) {
+      modalRadioList.innerHTML = options.map(opt => `
+        <div class="radio-option ${opt === tempBodyPartOption ? 'selected' : ''}" data-opt="${opt}">
+          <div class="radio-circle"></div>
+          <span>${opt}</span>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.radio-option').forEach(row => {
+        row.addEventListener('click', () => {
+          tempBodyPartOption = row.getAttribute('data-opt');
+          renderModalRadios(options);
+        });
+      });
+    }
+
+    subcatPillSelect.addEventListener('click', openFilterModal);
+
+    modalCloseBtn.addEventListener('click', () => {
+      bodyPartsBackdrop.classList.remove('open');
+    });
+
+    bodyPartsBackdrop.addEventListener('click', (e) => {
+      if (e.target === bodyPartsBackdrop) {
+        bodyPartsBackdrop.classList.remove('open');
+      }
+    });
+
+    modalApplyBtn.addEventListener('click', () => {
+      selectedBodyPartOption = tempBodyPartOption;
+      subcatPillLabel.textContent = selectedBodyPartOption;
+      bodyPartsBackdrop.classList.remove('open');
+      renderCatalog();
+    });
+
+    function renderCustomizeSubpanel() {
+      if (currentMode !== 'Customize') {
+        customizeSubpanel.classList.remove('visible');
+        filterBtn.style.visibility = 'visible';
+        sectionHeader.style.display = 'flex';
+        return;
+      }
+
+      customizeSubpanel.classList.add('visible');
+      filterBtn.style.visibility = 'hidden';
+      sectionHeader.style.display = 'none';
+
+      const config = customizeSubcategories[currentCategory];
+      if (!config) return;
+
+      if (!config.items.some(i => i.id === currentSubcategory)) {
+        currentSubcategory = config.items[0].id;
+      }
+
+      if (currentCategory === 'Body' && currentSubcategory === 'Full Body') {
+        subcatDropdownRow.classList.remove('hidden');
+        subcatPrefixText.textContent = 'Body Parts';
+        const menuOpts = filterMenus['Full Body'].options;
+        if (!menuOpts.includes(selectedBodyPartOption)) {
+          selectedBodyPartOption = 'Full Body';
+        }
+        subcatPillLabel.textContent = selectedBodyPartOption;
+      } else {
+        subcatDropdownRow.classList.remove('hidden');
+        subcatPrefixText.textContent = config.prefix;
+        selectedBodyPartOption = currentSubcategory;
+        subcatPillLabel.textContent = currentSubcategory;
+      }
+
+      subcatCardsRow.innerHTML = config.items.map(sub => `
+        <div class="subcat-card ${sub.id === currentSubcategory ? 'active' : ''}" data-sub="${sub.id}">
+          <div class="subcat-box">
+            ${sub.icon}
+          </div>
+          <div class="subcat-label">${sub.label}</div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.subcat-card').forEach(card => {
+        card.addEventListener('click', () => {
+          currentSubcategory = card.getAttribute('data-sub');
+          selectedBodyPartOption = currentSubcategory;
+          renderCustomizeSubpanel();
+          renderCatalog();
+        });
+      });
+    }
+
+    function updateBottomBar() {
+      if (currentMode === 'Marketplace' && selectedMarketplaceItem) {
+        bottomBar.classList.add('visible');
+        if (selectedMarketplaceItem.owned) {
+          buyPrimaryBtn.classList.add('manage-state');
+          buyRobuxIcon.style.display = 'none';
+          buyBtnText.textContent = 'Manage in Customize';
+          moreOptionsBtn.classList.add('hidden');
+        } else {
+          buyPrimaryBtn.classList.remove('manage-state');
+          buyRobuxIcon.style.display = 'block';
+          buyBtnText.textContent = `${selectedMarketplaceItem.price}`;
+          moreOptionsBtn.classList.remove('hidden');
+        }
+      } else {
+        bottomBar.classList.remove('visible');
+      }
+      resizeRenderer();
+    }
+
+    buyPrimaryBtn.addEventListener('click', () => {
+      if (!selectedMarketplaceItem || selectedMarketplaceItem.owned) return;
+      selectedMarketplaceItem.owned = true;
+      equippedSet.add(selectedMarketplaceItem.id);
+      updateBottomBar();
+      renderCatalog();
+    });
+
+    function createCardHTML(item) {
+      const isSelected = currentMode === 'Marketplace'
+        ? selectedMarketplaceItem && selectedMarketplaceItem.id === item.id
+        : equippedSet.has(item.id);
+
+      return `
+        <div class="item-card ${isSelected ? 'equipped' : ''}" data-id="${item.id}">
+          <div class="item-thumb">
+            <div class="thumb-spinner"></div>
+          </div>
+          <div class="item-name">Not Available</div>
+          <div class="item-creator">${item.creator}</div>
+          ${currentMode === 'Marketplace' ? `
+            <div class="item-price">
+              ${robuxSvg}
+              <span>0</span>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('items-grid');
+      const titleEl = document.getElementById('section-title');
+      const countEl = document.getElementById('items-count');
+
+      let list = catalogData[currentCategory] || [];
+
+      if (currentMode === 'Customize') {
+        if (currentCategory === 'Body') {
+          list = list.filter(item => item.owned);
+        } else {
+          list = list.filter(item => item.owned && item.sub === currentSubcategory);
+        }
+      }
+      if (searchQuery) {
+        list = list.filter(item => item.name.toLowerCase().includes(searchQuery.toLowerCase()));
+      }
+
+      titleEl.textContent = currentCategory;
+      countEl.textContent = `${list.length} items`;
+      grid.innerHTML = list.map(createCardHTML).join('');
+
+      document.querySelectorAll('.item-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-id');
+          const allItems = Object.values(catalogData).flat();
+          const item = allItems.find(i => i.id === id);
+          if (!item) return;
+
+          if (currentMode === 'Marketplace') {
+            if (selectedMarketplaceItem && selectedMarketplaceItem.id === id) {
+              selectedMarketplaceItem = null;
+            } else {
+              selectedMarketplaceItem = item;
+              handleItemSelect(id);
+            }
+            updateBottomBar();
+          } else {
+            if (equippedSet.has(id)) {
+              equippedSet.delete(id);
+            } else {
+              equippedSet.add(id);
+            }
+            handleItemSelect(id);
+          }
+          renderCatalog();
+        });
+      });
+    }
+
+    function setActiveCategoryTab(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-tab').forEach(t => {
+        t.classList.toggle('active', t.getAttribute('data-cat') === cat);
+      });
+    }
+
+    btnMarket.addEventListener('click', () => {
+      currentMode = 'Marketplace';
+      btnMarket.classList.add('active');
+      btnCustom.classList.remove('active');
+      renderCustomizeSubpanel();
+      updateBottomBar();
+      renderCatalog();
+    });
+
+    btnCustom.addEventListener('click', () => {
+      currentMode = 'Customize';
+      btnCustom.classList.add('active');
+      btnMarket.classList.remove('active');
+      setActiveCategoryTab('Body');
+      currentSubcategory = 'Full Body';
+      selectedBodyPartOption = 'Full Body';
+      renderCustomizeSubpanel();
+      updateBottomBar();
+      renderCatalog();
+    });
+
+    document.querySelectorAll('.cat-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        setActiveCategoryTab(tab.getAttribute('data-cat'));
+        renderCustomizeSubpanel();
+        renderCatalog();
+      });
+    });
+
+    const searchToggle = document.getElementById('search-toggle');
+    const searchWrap = document.getElementById('search-wrap');
+    const searchInput = document.getElementById('search-input');
+
+    searchToggle.addEventListener('click', () => {
+      searchWrap.classList.toggle('open');
+      if (searchWrap.classList.contains('open')) searchInput.focus();
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderCatalog();
+    });
+
+    // === 2. 3D СЦЕНА ===
+    const viewportWrap = document.getElementById('viewport-wrap');
+    const canvas = document.getElementById('avatar-canvas');
+    const loadingOverlay = document.getElementById('loading-overlay');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x3d3e42);
+
+    const camera = new THREE.PerspectiveCamera(
+      40,
+      viewportWrap.clientWidth / viewportWrap.clientHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0, 1.35, 3.6);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(viewportWrap.clientWidth, viewportWrap.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.05, 0);
+    controls.minDistance = 1.4;
+    controls.maxDistance = 6.5;
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3b3c42, 1.5);
+    hemiLight.position.set(0, 10, 0);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+    dirLight.position.set(3, 8, 5);
+    scene.add(dirLight);
+
+    const activeAvatarGroup = new THREE.Group();
+    scene.add(activeAvatarGroup);
+
+    const fbxLoader = new FBXLoader();
+
+    function loadAvatarFBX(path = './avatar.fbx') {
+      loadingOverlay.classList.remove('hidden');
+
+      while (activeAvatarGroup.children.length > 0) {
+        activeAvatarGroup.remove(activeAvatarGroup.children[0]);
+      }
+
+      fbxLoader.load(
+        path,
+        (fbxObject) => {
+          const box = new THREE.Box3().setFromObject(fbxObject);
+          const size = box.getSize(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z);
+          if (maxDim > 0) {
+            fbxObject.scale.setScalar(2.25 / maxDim);
+          }
+
+          const scaledBox = new THREE.Box3().setFromObject(fbxObject);
+          const center = scaledBox.getCenter(new THREE.Vector3());
+          fbxObject.position.x -= center.x;
+          fbxObject.position.z -= center.z;
+          fbxObject.position.y -= scaledBox.min.y;
+
+          fbxObject.traverse((child) => {
+            if (child.isMesh && child.material) {
+              const mats = Array.isArray(child.material) ? child.material : [child.material];
+              mats.forEach(m => {
+                if (m.map) {
+                  m.map.colorSpace = THREE.SRGBColorSpace;
+                  m.needsUpdate = true;
+                }
+              });
+            }
+          });
+
+          activeAvatarGroup.add(fbxObject);
+          loadingOverlay.classList.add('hidden');
+        },
+        undefined,
+        () => {
+          loadingOverlay.classList.remove('hidden');
+        }
+      );
+    }
+
+    loadAvatarFBX('./avatar.fbx');
+
+    function handleItemSelect(id) {
+      const allItems = Object.values(catalogData).flat();
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+
+      if (item.bgHex) {
+        scene.background = new THREE.Color(item.bgHex);
+      }
+      if (item.modelPath) {
+        loadAvatarFBX(item.modelPath);
+      }
+    }
+
+    let idleBob = true;
+
+    document.getElementById('btn-pose').addEventListener('click', (e) => {
+      idleBob = !idleBob;
+      e.currentTarget.classList.toggle('active', idleBob);
+    });
+
+    document.getElementById('btn-undo').addEventListener('click', () => {
+      activeAvatarGroup.rotation.y = 0;
+      camera.position.set(0, 1.35, 3.6);
+      controls.target.set(0, 1.05, 0);
+    });
+
+    function resizeRenderer() {
+      const w = viewportWrap.clientWidth;
+      const h = viewportWrap.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
+
+    window.addEventListener('resize', resizeRenderer);
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (idleBob) {
+        activeAvatarGroup.position.y = Math.sin(t * 2.2) * 0.015;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    renderCatalog();
+    animate();
+  </script>
+</body>
+</html>
