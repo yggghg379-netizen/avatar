@@ -922,20 +922,20 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
         border-top:1px solid var(--pinkori-border,#282a2f);
       }
       #bottomActions.visible { position:relative; bottom:auto; }
-      /* Keep Undo/Redo directly above the avatar-settings person icon on PC. */
-      .history-pill {
-        top: 64px !important;
-        bottom: auto !important;
-        left: 16px !important;
-        right: auto !important;
-        z-index: 26;
-      }
+      /* Anchor the settings/person control at the bottom, with Undo/Redo directly above it. */
       .left-floating-pill {
-        top: 124px !important;
-        bottom: auto !important;
+        top: auto !important;
+        bottom: 22px !important;
         left: 16px !important;
         right: auto !important;
         z-index: 25;
+      }
+      .history-pill {
+        top: auto !important;
+        bottom: 82px !important;
+        left: 16px !important;
+        right: auto !important;
+        z-index: 26;
       }
       .body-parts-backdrop { z-index:1000; }
       .body-parts-modal { max-width:440px; }
