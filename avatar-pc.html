@@ -922,21 +922,8 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
         border-top:1px solid var(--pinkori-border,#282a2f);
       }
       #bottomActions.visible { position:relative; bottom:auto; }
-      /* Anchor the settings/person control at the bottom, with Undo/Redo directly above it. */
-      .left-floating-pill {
-        top: auto !important;
-        bottom: 22px !important;
-        left: 16px !important;
-        right: auto !important;
-        z-index: 25;
-      }
-      .history-pill {
-        top: auto !important;
-        bottom: 82px !important;
-        left: 16px !important;
-        right: auto !important;
-        z-index: 26;
-      }
+      .left-floating-pill { z-index:25; }
+      .history-pill { z-index:25; }
       .body-parts-backdrop { z-index:1000; }
       .body-parts-modal { max-width:440px; }
       .bottom-sheet.menu-hidden {
