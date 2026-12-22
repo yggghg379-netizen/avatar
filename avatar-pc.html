@@ -687,7 +687,40 @@
       .right-panel { width: 100%; height: 45%; }
       .items-grid { grid-template-columns: repeat(3, 1fr); }
     }
-  </style>
+  
+/* Desktop theme parity: map every PC editor surface to the same Device Preferences palette. */
+html,body,.app-container,.left-panel,.right-panel,.viewport-wrap,.catalog-scroll,
+.top-header,.category-bar,.category-tabs,.customize-subpanel,.subcat-cards-row,
+.subcat-dropdown-row,.items-grid {
+  background-color:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
+  border-color:var(--pinkori-border)!important;
+}
+.top-header,.category-bar,.section-header {background-color:var(--pinkori-header)!important;}
+.bottom-bar,.marketplace-bottom-bar {background-color:var(--pinkori-nav)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border-strong)!important;}
+.mode-switch,.search-input,.subcat-card,.subcat-box,.subcat-pill-select,.item-card,.item-thumb,
+.tool-pill,.pc-avatar-settings,.body-parts-modal,.radio-option,.more-options-btn,
+.buy-primary-btn.manage-state,.modal-close-btn,.radio-circle {
+  background-color:var(--pinkori-card)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;
+}
+.subcat-card:hover,.item-card:hover,.tool-icon-btn:hover,.more-options-btn:hover {background-color:var(--pinkori-surface)!important;}
+.cat-tab,.mode-btn,.filter-btn,.subcat-label,.subcat-prefix-text,.item-name,.item-creator,
+.items-count,.item-price,.modal-title,.radio-option span,.tool-icon-btn {color:var(--pinkori-muted)!important;}
+.cat-tab.active,.mode-btn.active,.subcat-card.active .subcat-label,.section-title,
+.item-card.selected .item-name {color:var(--pinkori-text)!important;}
+.cat-tab.active::after,.marketplace-subtab.active::after,.modal-apply-btn,
+.buy-primary-btn:not(.manage-state),.mode-btn.active::after {background-color:var(--pinkori-accent)!important;}
+.mode-btn.active,.marketplace-subtab.active,.subcat-card.active,.subcat-pill-select:focus-visible,
+.search-input:focus {border-color:var(--pinkori-accent)!important;}
+.marketplace-subtab {background-color:var(--pinkori-surface)!important;color:var(--pinkori-text)!important;border-color:var(--pinkori-border)!important;}
+.marketplace-subtab.active,.subcat-card.active {background-color:color-mix(in srgb,var(--pinkori-accent) 18%,var(--pinkori-card))!important;}
+.item-card.selected,.item-card.equipped {border-color:var(--pinkori-accent)!important;background-color:color-mix(in srgb,var(--pinkori-accent) 12%,var(--pinkori-card))!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--pinkori-accent) 55%,transparent)!important;}
+.item-card.selected .item-thumb,.item-card.equipped .item-thumb {border-color:var(--pinkori-accent)!important;}
+.buy-primary-btn,.modal-apply-btn {color:#fff!important;}
+input,select,textarea {color:var(--pinkori-text)!important;accent-color:var(--pinkori-accent)!important;}
+input::placeholder,textarea::placeholder {color:var(--pinkori-muted)!important;}
+body.pinkori-new-year-theme .cat-tab.active::after,body.pinkori-new-year-theme .marketplace-subtab.active::after {box-shadow:0 0 10px var(--pinkori-accent)!important;}
+
+</style>
 
   <!-- Three.js + FBXLoader -->
   <script type="importmap">
