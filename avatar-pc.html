@@ -861,6 +861,108 @@ input,select,textarea{color:var(--pinkori-text)!important;border-color:var(--pin
 }
 </style>
 <style id="pinkori-blue-accent-lock">body.pinkori-new-year-theme{--pinkori-accent:#3366ff!important}</style>
+
+<style id="pinkori-avatar-desktop-layout">
+@media (min-width: 900px) {
+  html, body {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    overflow: hidden;
+  }
+  body {
+    display: block;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #111214;
+  }
+  #appContainer.app-container {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(440px, 42vw);
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #appContainer > .viewport-area {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex: none;
+    border-right: 1px solid #2b2d35;
+  }
+  #appContainer > .viewport-area > canvas {
+    width: 100%;
+    height: 100%;
+  }
+  #appContainer > .viewport-area .top-bar {
+    padding: 20px 26px;
+  }
+  #appContainer > .viewport-area .seg-tab {
+    font-size: 14px;
+    padding: 9px 20px;
+  }
+  #appContainer > .viewport-area .left-floating-pill {
+    top: 78px;
+    left: 26px;
+  }
+  #appContainer > .viewport-area .history-pill {
+    top: 78px;
+    right: 26px;
+  }
+  #appContainer > .bottom-sheet {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: -10px 0 32px rgba(0,0,0,.22);
+    overflow: hidden;
+    transition: none;
+  }
+  #appContainer > .bottom-sheet.menu-hidden {
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .sheet-drag-zone { display: none; }
+  .category-bar {
+    padding: 18px 22px 0;
+    gap: 20px;
+  }
+  .cat-tab {
+    padding: 12px 2px 14px;
+    font-size: 13px;
+  }
+  .sub-tabs { padding: 18px 22px 8px; }
+  .body-parts-panel { margin: 8px 22px 0; }
+  .catalog-scroll { padding: 18px 22px 24px; }
+  .section-header { margin-bottom: 16px; }
+  .items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .bottom-actions {
+    padding: 14px 22px 20px;
+  }
+  .modal-backdrop { z-index: 100; }
+}
+@media (min-width: 1400px) {
+  #appContainer.app-container {
+    grid-template-columns: minmax(0, 1fr) minmax(500px, 38vw);
+  }
+  .items-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+</style>
+
 </head>
 <body>
 
