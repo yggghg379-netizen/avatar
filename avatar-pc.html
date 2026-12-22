@@ -825,6 +825,71 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
   border-color: var(--pinkori-accent) !important;
 }
 
+
+    /* Desktop-only layout: keep the existing avatar behavior and controls intact. */
+    @media (min-width: 900px) {
+      html, body { width:100%; height:100%; overflow:hidden; }
+      body { display:block; min-height:100vh; }
+      .app-container {
+        width:100vw; max-width:none; height:100vh; min-height:0;
+        display:grid; grid-template-columns:minmax(500px, 47%) minmax(0, 1fr);
+        grid-template-rows:minmax(0, 1fr); gap:0;
+        border-radius:0; box-shadow:none; overflow:hidden;
+      }
+      .viewport-area {
+        grid-column:2; grid-row:1; width:100%; height:100%;
+        min-height:0; flex:none; order:2; background:var(--pinkori-bg,#111214);
+      }
+      #avatarMobileCanvas { width:100%; height:100%; display:block; }
+      .top-bar {
+        position:absolute; top:14px; left:14px; right:14px;
+        justify-content:space-between; padding:0; z-index:30;
+      }
+      .bottom-sheet {
+        grid-column:1; grid-row:1; width:100%; height:100%;
+        min-height:0; max-height:none; margin:0; border-radius:0;
+        border:0; border-right:1px solid var(--pinkori-border,#282a2f);
+        box-shadow:none; overflow:hidden; z-index:10;
+        display:flex; flex-direction:column;
+        background:var(--pinkori-bg,#111214);
+      }
+      .sheet-drag-zone { display:none !important; }
+      .category-bar {
+        min-height:52px; flex:0 0 52px; padding:0 20px;
+        gap:18px; overflow-x:auto; background:var(--pinkori-header,#111214);
+        border-bottom:1px solid var(--pinkori-border,#282a2f);
+      }
+      .cat-tab { height:100%; padding:0 2px; flex:0 0 auto; }
+      .sub-tabs, #bodyPartsPanel {
+        flex:0 0 auto; padding-left:20px; padding-right:20px;
+      }
+      .catalog-scroll {
+        flex:1 1 0; min-height:0; overflow-y:auto;
+        padding:18px 20px 22px; background:var(--pinkori-bg,#111214);
+      }
+      .section-header { margin-bottom:16px; }
+      .section-title { font-size:18px; }
+      .items-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+      .item-card { min-width:0; }
+      .bottom-actions {
+        flex:0 0 auto; padding:14px 20px 18px;
+        background:var(--pinkori-card,#1c1e22);
+        border-top:1px solid var(--pinkori-border,#282a2f);
+      }
+      #bottomActions.visible { position:relative; bottom:auto; }
+      .left-floating-pill { z-index:25; }
+      .history-pill { z-index:25; }
+      .body-parts-backdrop { z-index:1000; }
+      .body-parts-modal { max-width:440px; }
+      .bottom-sheet.menu-hidden {
+        transform:translateX(-105%); visibility:hidden; pointer-events:none;
+      }
+    }
+    @media (min-width: 1400px) {
+      .app-container { grid-template-columns:minmax(620px, 46%) minmax(0,1fr); }
+      .items-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+      .catalog-scroll { padding-left:26px; padding-right:26px; }
+    }
 </style>
   <link rel="icon" type="image/png" href="https://pinkori-cdn.vercel.app/logopinkori.png" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="https://pinkori-cdn.vercel.app/logopinkori.png">
