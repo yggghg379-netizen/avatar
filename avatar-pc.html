@@ -935,7 +935,55 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
       .items-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
       .catalog-scroll { padding-left:26px; padding-right:26px; }
     }
-</style>
+
+    
+    /* Desktop Avatar layout: history arrows above the avatar, settings directly below. */
+    @media (min-width: 768px) {
+      body {
+        justify-content: stretch;
+      }
+      .app-container {
+        width: 100%;
+        max-width: none;
+        height: 100vh;
+        min-height: 620px;
+        box-shadow: none;
+      }
+      .viewport-area {
+        min-height: 280px;
+      }
+      .history-pill {
+        top: 62px;
+        bottom: auto;
+        left: 50%;
+        transform: translateX(-50%);
+        flex-direction: row;
+        z-index: 12;
+      }
+      .left-floating-pill {
+        top: 112px;
+        left: 50%;
+        transform: translateX(-50%);
+        flex-direction: row;
+        z-index: 12;
+      }
+      .bottom-sheet {
+        height: 43%;
+        min-height: 230px;
+        max-height: 62%;
+        margin-top: 0;
+        border-radius: 16px 16px 0 0;
+      }
+      .items-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 14px;
+      }
+      .catalog-scroll {
+        padding: 16px 22px 24px;
+      }
+    }
+
+  </style>
   <link rel="icon" type="image/png" href="https://pinkori-cdn.vercel.app/logopinkori.png" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="https://pinkori-cdn.vercel.app/logopinkori.png">
   <link rel="apple-touch-icon" href="https://pinkori-cdn.vercel.app/logopinkori.png">
