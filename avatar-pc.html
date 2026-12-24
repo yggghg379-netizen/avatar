@@ -952,18 +952,22 @@ body{background:var(--pinkori-bg)!important;color:var(--pinkori-text)!important;
       .viewport-area {
         min-height: 280px;
       }
-      .history-pill {
-        top: 62px;
-        bottom: auto;
-        left: 50%;
-        transform: translateX(-50%);
-        flex-direction: row;
+      /* Controls follow the reference editor: avatar/settings icon first,
+         undo/redo arrows directly underneath, both anchored to the scene's left. */
+      .left-floating-pill {
+        top: 14px;
+        left: 14px;
+        right: auto;
+        transform: none;
+        flex-direction: column;
         z-index: 12;
       }
-      .left-floating-pill {
-        top: 112px;
-        left: 50%;
-        transform: translateX(-50%);
+      .history-pill {
+        top: 66px;
+        bottom: auto;
+        left: 14px;
+        right: auto;
+        transform: none;
         flex-direction: row;
         z-index: 12;
       }
